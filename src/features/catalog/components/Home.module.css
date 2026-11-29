@@ -7,16 +7,54 @@
   background: #171b31 url("/images/home/hero-bg.svg") center / cover no-repeat;
 }
 
+/* Ba lớp họa tiết quay chậm như AI-SHOPPING-ASSISTANT: vành đồng tâm, tia sáng (ngược chiều), trống đồng */
+.heroRings,
+.heroRays,
 .heroDrum {
   position: absolute;
   top: 50%;
   left: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.heroRings {
+  width: 1000px;
+  height: 1000px;
+  background: repeating-radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 50px);
+  mask-image: radial-gradient(circle at center, #000 0%, transparent 65%);
+  animation: heroSpin 80s linear infinite;
+}
+
+.heroRays {
+  width: 1200px;
+  height: 1200px;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.07) 0deg 1deg, transparent 1deg 8deg);
+  mask-image: radial-gradient(circle at center, transparent 20%, #000 38%, transparent 65%);
+  animation: heroSpin 100s linear infinite reverse;
+}
+
+.heroDrum {
   width: 518px;
   height: 518px;
-  transform: translate(-50%, -50%);
   background: url("/images/home/hero-drum.svg") center / contain no-repeat;
   opacity: 0.33;
-  pointer-events: none;
+  filter: drop-shadow(0 0 20px rgba(242, 109, 33, 0.28));
+  animation: heroSpin 60s linear infinite;
+}
+
+@keyframes heroSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroRings,
+  .heroRays,
+  .heroDrum {
+    animation: none;
+  }
 }
 
 .heroContent {

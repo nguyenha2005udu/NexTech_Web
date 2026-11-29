@@ -13,6 +13,8 @@ const STATS = [
 export function HomeHero({ exploreHref }: { exploreHref: string }) {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
+      <div className={styles.heroRings} aria-hidden="true" />
+      <div className={styles.heroRays} aria-hidden="true" />
       <div className={styles.heroDrum} aria-hidden="true" />
       <div className={styles.heroContent}>
         <span className={styles.heroBadge}>
