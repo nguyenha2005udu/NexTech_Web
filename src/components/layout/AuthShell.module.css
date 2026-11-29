@@ -1,7 +1,7 @@
 .shell {
   display: flex;
   min-height: 100vh;
-  background: #fff;
+  background: var(--c-surface);
 }
 
 /* Sidebar 576px — nền gradient + vòng tròn đồng tâm xuất từ Figma */

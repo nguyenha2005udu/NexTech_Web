@@ -1,4 +1,4 @@
-import type { ThemeConfig } from "antd";
+import { theme as antdThemeApi, type ThemeConfig } from "antd";
 
 // Token màu/typo lấy từ Figma "NexTech · User | Web App".
 export const colors = {
@@ -79,6 +79,52 @@ export const antdTheme: ThemeConfig = {
   },
 };
 
+/** Bảng màu chế độ tối — khớp khối `[data-theme="dark"]` trong globals.css (antd cần hex thật, không đọc được var(--...)). */
+export const darkColors = {
+  page: "#0e1220",
+  surface: "#191f33",
+  raised: "#1f2740",
+  border: "#2a3350",
+  borderInput: "#3b4670",
+  text: "#eef1f8",
+  textMuted: "#aab4cc",
+  primary: "#f26d21",
+  primaryText: "#fda474",
+  onPrimary: "#1a0c03", // chữ tối trên cam sáng: 6.4:1 (chữ trắng trên #f26d21 chỉ 3:1)
+} as const;
+
+/** Theme antd cho chế độ tối: cùng token hình khối với chế độ sáng, đổi màu nền/chữ và dùng thuật toán tối. */
+export const antdDarkTheme: ThemeConfig = {
+  ...antdTheme,
+  algorithm: antdThemeApi.darkAlgorithm,
+  token: {
+    ...antdTheme.token,
+    colorPrimary: darkColors.primary,
+    colorLink: darkColors.primaryText,
+    colorText: darkColors.text,
+    colorTextSecondary: darkColors.textMuted,
+    colorTextPlaceholder: darkColors.textMuted,
+    colorTextHeading: darkColors.text,
+    colorBgLayout: darkColors.page,
+    colorBgContainer: darkColors.surface,
+    colorBgElevated: darkColors.raised,
+    colorBorder: darkColors.borderInput,
+    colorBorderSecondary: darkColors.border,
+    colorSplit: darkColors.border,
+  },
+  components: {
+    ...antdTheme.components,
+    Button: { ...antdTheme.components?.Button, primaryColor: darkColors.onPrimary },
+    Form: { ...antdTheme.components?.Form, labelColor: darkColors.text },
+    Tabs: {
+      ...antdTheme.components?.Tabs,
+      itemColor: darkColors.textMuted,
+      itemSelectedColor: darkColors.primaryText,
+      itemHoverColor: darkColors.primaryText,
+    },
+  },
+};
+
 // Khu quản trị dùng theme riêng màu xanh theo mockup (design/admin Q-03).
 // Lồng trong ConfigProvider của AppProviders: `inherit` giữ locale và các token chung (font…).
 export const adminColors = {
@@ -90,6 +136,8 @@ export const adminColors = {
 
 export const adminTheme: ThemeConfig = {
   inherit: true,
+  // Khu quản trị chưa có chế độ tối (màu cứng theo mockup): luôn dùng thuật toán sáng dù trang bán hàng đang tối.
+  algorithm: antdThemeApi.defaultAlgorithm,
   token: {
     colorPrimary: adminColors.primary,
     colorLink: adminColors.primary,

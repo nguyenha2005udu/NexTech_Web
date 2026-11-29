@@ -18,7 +18,7 @@ const SIDER_WIDTH = 176;
 export function AdminShell({ user, children }: Readonly<{ user: AdminShellUser; children: ReactNode }>) {
   return (
     <ConfigProvider theme={adminTheme}>
-      <Layout className={styles.shell}>
+      <Layout className={styles.shell} data-force-light="">
         <Layout.Sider width={SIDER_WIDTH} className={styles.sider}>
           <Link href={routes.admin.dashboard} className={styles.brand}>
             <ShoppingBagIcon size={18} />

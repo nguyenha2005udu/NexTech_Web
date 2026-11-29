@@ -1,18 +1,24 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
-import { CartIcon, MoonIcon } from "@/components/ui/icons";
+import { CartIcon } from "@/components/ui/icons";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { CartBadge } from "@/features/cart";
 import { SearchBar, SearchBarView } from "@/features/catalog";
+import { NotificationBell } from "@/features/notifications";
 import styles from "./StorefrontHeader.module.css";
+import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
 
-// Header trang chủ — Figma 01.01 (topbar + thanh chính).
+/**
+ * Header dùng cho MỌI trang cửa hàng (kiểu AI-SHOPPING-ASSISTANT): thanh tiện ích + thanh chính dính đầu trang,
+ * viền cam mảnh ở đáy. Trả về fragment để `<header>` là con trực tiếp của khung trang — `position: sticky` mới
+ * bám theo cả trang dài thay vì chỉ trong một khối bọc.
+ */
 export function HomeHeader() {
   return (
-    <header className={styles.homeHeader}>
+    <>
       <div className={styles.topbar}>
         <div className={styles.topbarInner}>
           <span>Chính hãng 100% · Giao hỏa tốc nội thành 2 giờ</span>
@@ -24,7 +30,7 @@ export function HomeHeader() {
           </span>
         </div>
       </div>
-      <div className={styles.homeBar}>
+      <header className={styles.homeBar}>
         <div className={styles.homeBarInner}>
           <Logo height={35} priority />
           <Suspense fallback={<SearchBarView variant="hero" />}>
@@ -34,9 +40,8 @@ export function HomeHeader() {
             <Link href={routes.search} className={styles.textLink}>
               Sản phẩm
             </Link>
-            <button type="button" className={styles.iconButton} aria-label="Chế độ tối (sắp có)" title="Chế độ tối (sắp có)" disabled>
-              <MoonIcon />
-            </button>
+            <ThemeToggle className={styles.iconButton} />
+            <NotificationBell iconOnly className={`${styles.iconButton} ${styles.cartLink}`} />
             <Link href={routes.cart} className={`${styles.iconButton} ${styles.cartLink}`}>
               <CartIcon />
               <span className="sr-only">Giỏ hàng</span>
@@ -45,7 +50,7 @@ export function HomeHeader() {
             <UserMenu guestLabel="Tài khoản" linkClassName={styles.accountButton} />
           </nav>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

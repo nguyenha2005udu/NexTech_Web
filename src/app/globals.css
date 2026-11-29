@@ -18,9 +18,65 @@
   --c-accent-soft: #ffb082; /* link "Trợ lý AI", badge hero */
   --c-accent-text: #ffad80; /* chữ nhấn trên nền tối: "thế hệ mới", "thông minh hơn", hotline */
 
+  /* Ánh xạ chung với AI-SHOPPING-ASSISTANT (tokens.css) */
+  --color-on-navy: #ffffff;
+  --color-on-navy-muted: rgba(255, 255, 255, 0.74);
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-md: 0 2px 4px -2px rgba(16, 24, 40, 0.06), 0 4px 8px -2px rgba(16, 24, 40, 0.1);
+  --shadow-lg: 0 4px 6px -2px rgba(16, 24, 40, 0.03), 0 12px 16px -4px rgba(16, 24, 40, 0.08);
+  --c-surface-tint: #fff7f2; /* nền ấm nhẹ cho khối nhấn (khối giá, "Giá tốt hôm nay") */
+  --c-footer: #1a1a2e;
+
+  color-scheme: light;
+
   --container: 1240px;
   --container-narrow: 1136px;
   --shadow-card: 0 4px 8px rgba(26, 26, 46, 0.07);
+}
+
+/* ===== Chế độ tối — chỉ ánh xạ lại bảng màu; hình khối giữ nguyên. Đặt qua data-theme trên <html>. ===== */
+[data-theme="dark"] {
+  --c-ink: #eef1f8;
+  --c-ink-muted: #aab4cc;
+  --c-primary-text: #fda474; /* cam đậm thành bùn trên nền tối: đẩy lên bậc sáng */
+  --c-primary-soft: rgba(242, 109, 33, 0.14);
+  --c-primary-soft-border: rgba(242, 109, 33, 0.34);
+  --c-price: #ff6b6b;
+  --c-rating: #f0b46a;
+  --c-border: #2a3350;
+  --c-border-input: #3b4670;
+  --c-surface: #191f33;
+  --c-surface-muted: #1f2740;
+  --c-chip: #1f2740;
+  --c-chip-text: #c9d1e6;
+  --c-page: #0e1220;
+  --c-surface-tint: #231b22;
+  --shadow-card: 0 4px 10px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
+}
+
+/* Khu quản trị chưa hỗ trợ tối: ép bảng màu sáng cho cả cây con */
+[data-theme="light"],
+[data-force-light] {
+  --c-ink: #1a1a2e;
+  --c-ink-muted: #4b5565;
+  --c-primary-text: #9a3412;
+  --c-primary-soft: #fff1e9;
+  --c-primary-soft-border: #f8cdb9;
+  --c-price: #b51e2a;
+  --c-rating: #824313;
+  --c-border: #e5e8ef;
+  --c-border-input: #d3d8e2;
+  --c-surface: #ffffff;
+  --c-surface-muted: #eef0f5;
+  --c-chip: #f1f3f7;
+  --c-chip-text: #344054;
+  --c-page: #f7f8fa;
+  color-scheme: light;
 }
 
 * {
@@ -40,6 +96,7 @@ body {
   -webkit-font-smoothing: antialiased;
   caret-color: var(--c-primary);
   accent-color: var(--c-primary);
+  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 ::selection {

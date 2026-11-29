@@ -1,45 +1,56 @@
 .page {
   max-width: var(--container);
   margin: 0 auto;
-  padding: 30px 16px 44px;
+  padding: 24px 16px 48px;
   box-sizing: content-box;
 }
 
-.heading {
-  padding-top: 23px;
+.titleBlock {
+  min-width: 0;
 }
 
+/* Tiêu đề nằm trong thanh công cụ cùng hàng với sắp xếp: "Sản phẩm (161)" */
 .title {
-  font-size: 42px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 50px;
-  letter-spacing: -1.1px;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+}
+
+.titleCount {
+  font-weight: 400;
+  color: var(--c-ink-muted);
 }
 
 .description {
-  padding-top: 8px;
-  font-size: 16px;
-  line-height: 24px;
+  padding-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--c-ink-muted);
 }
 
 .layout {
   display: grid;
-  grid-template-columns: 228px minmax(0, 1fr);
+  grid-template-columns: 268px minmax(0, 1fr);
   align-items: start;
-  gap: 26px;
-  margin-top: 25px;
+  gap: 24px;
 }
 
 /* ===== Bộ lọc ===== */
+/* Dính theo cuộn: danh sách dài, nếu bộ lọc cuộn mất thì phải kéo ngược lên mỗi lần đổi điều kiện */
 .sidebar {
+  position: sticky;
+  top: 98px; /* header 67px + thanh tiện ích đã cuộn đi + khoảng thở */
   display: flex;
   flex-direction: column;
   min-height: 200px;
-  padding: 18px 14px;
+  max-height: calc(100vh - 114px);
+  overflow-y: auto;
+  padding: 20px;
   border: 1px solid var(--c-border);
-  border-radius: 13px;
+  border-radius: var(--radius-lg);
   background: var(--c-surface);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
 }
 
 .sidebarHeader {
@@ -52,10 +63,10 @@
 }
 
 .sidebarTitle {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 21px;
-  letter-spacing: -0.5px;
+  line-height: 24px;
+  letter-spacing: -0.02em;
 }
 
 .clear {
@@ -86,20 +97,23 @@
 }
 
 .group + .group {
-  margin-top: 14px;
-  padding-top: 14px;
+  margin-top: 20px;
+  padding-top: 20px;
   border-top: 1px solid var(--c-border);
 }
 
+/* Nhãn nhóm viết hoa nhỏ, xám — như "DANH MỤC" ở AI-SHOPPING-ASSISTANT */
 .groupTitle {
   float: left;
   width: 100%;
   margin-bottom: 8px;
   padding: 0;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 24px;
-  color: var(--c-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink-muted);
 }
 
 .group > .groupTitle {
@@ -139,7 +153,7 @@
 .results {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -147,6 +161,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   min-height: 43px;
 }
@@ -235,17 +250,14 @@
 }
 
 @media (max-width: 991px) {
-  .title {
-    font-size: 30px;
-    line-height: 38px;
-  }
-
   .layout {
     grid-template-columns: 1fr;
   }
 
-  .toolbar {
-    flex-wrap: wrap;
+  /* Một cột: bộ lọc nằm trên lưới, không cần dính theo cuộn */
+  .sidebar {
+    position: static;
+    max-height: none;
   }
 }
 

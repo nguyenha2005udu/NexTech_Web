@@ -171,9 +171,9 @@
   align-items: center;
   gap: 14px;
   padding: 15px 18px;
-  border: 1px solid #e2e6ee;
+  border: 1px solid var(--c-border);
   border-radius: 13px;
-  background: #fff;
+  background: var(--c-surface);
   box-shadow: var(--shadow-card);
 }
 

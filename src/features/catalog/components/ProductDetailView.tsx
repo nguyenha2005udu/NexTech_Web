@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "@/components/ui/Breadcrumbs";
+import { PageBack } from "@/components/ui/PageBack";
 import type { Product } from "@/entities/product";
 import { ProductDetailTabs } from "./ProductDetailTabs";
 import { ProductGallery } from "./ProductGallery";
@@ -22,7 +23,9 @@ type Props = {
 export function ProductDetailView({ product, crumbs, reviews, purchase, priceAlert }: Props) {
   return (
     <main className={styles.page}>
-      <Breadcrumbs items={crumbs} />
+      <PageBack>
+        <Breadcrumbs items={crumbs} />
+      </PageBack>
       <div className={styles.stack}>
         <section className={styles.top} aria-label="Tổng quan sản phẩm">
           <ProductGallery images={product.images} />

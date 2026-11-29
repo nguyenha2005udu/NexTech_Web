@@ -15,7 +15,13 @@ import styles from "./Notifications.module.css";
 const PREVIEW_SIZE = 5;
 const PREVIEW_QUERY = { page: 1, limit: PREVIEW_SIZE };
 
-export function NotificationBell({ className }: { className?: string }) {
+type Props = {
+  className?: string;
+  /** Header kiểu AI-SHOPPING-ASSISTANT: chỉ icon chuông + chấm số chưa đọc phủ góc, chữ "Thông báo" ẩn cho trình đọc màn hình. */
+  iconOnly?: boolean;
+};
+
+export function NotificationBell({ className, iconOnly = false }: Props) {
   const [stopped, setStopped] = useState(false);
   const [open, setOpen] = useState(false);
   const { data, error } = useGetNotificationsQuery(PREVIEW_QUERY, {
@@ -29,9 +35,10 @@ export function NotificationBell({ className }: { className?: string }) {
 
   const label = (
     <>
-      <BellIcon /> Thông báo
+      <BellIcon />
+      {iconOnly ? <span className="sr-only">Thông báo</span> : " Thông báo"}
       {unread > 0 ? (
-        <span className={styles.badge}>
+        <span className={`${styles.badge} ${iconOnly ? styles.badgeOverlay : ""}`}>
           <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>
           <span className="sr-only">({unread} chưa đọc)</span>
         </span>
