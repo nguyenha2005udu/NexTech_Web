@@ -27,7 +27,7 @@ describe("UserMenu", () => {
   });
 
   it("rê chuột vào tên thì mở menu có các mục tài khoản và nút đăng xuất", async () => {
-    mockSession({ full_name: "Nguyễn Văn An", role: "user" });
+    mockSession({ id: "u-1", full_name: "Nguyễn Văn An", role: "user" });
     const user = userEvent.setup();
     render(<UserMenu guestLabel="Tài khoản" linkClassName="x" />);
 
@@ -46,7 +46,7 @@ describe("UserMenu", () => {
   });
 
   it("admin có thêm link Trang quản trị", async () => {
-    mockSession({ full_name: "Trần Minh", role: "admin" });
+    mockSession({ id: "u-1", full_name: "Trần Minh", role: "admin" });
     const user = userEvent.setup();
     render(<UserMenu guestLabel="Tài khoản" linkClassName="x" />);
 
@@ -55,7 +55,7 @@ describe("UserMenu", () => {
   });
 
   it("bấm Escape thì đóng menu và trả focus về nút", async () => {
-    mockSession({ full_name: "Lê Hoa", role: "user" });
+    mockSession({ id: "u-1", full_name: "Lê Hoa", role: "user" });
     const user = userEvent.setup();
     render(<UserMenu guestLabel="Tài khoản" linkClassName="x" />);
 
@@ -69,7 +69,7 @@ describe("UserMenu", () => {
   });
 
   it("đang rê chuột mà bấm vào tên thì menu vẫn mở; bấm ra ngoài thì đóng", async () => {
-    mockSession({ full_name: "Lê Hoa", role: "user" });
+    mockSession({ id: "u-1", full_name: "Lê Hoa", role: "user" });
     const user = userEvent.setup();
     render(
       <>
@@ -88,7 +88,7 @@ describe("UserMenu", () => {
   });
 
   it("dùng bàn phím: Enter bật/tắt menu", async () => {
-    mockSession({ full_name: "Lê Hoa", role: "user" });
+    mockSession({ id: "u-1", full_name: "Lê Hoa", role: "user" });
     const user = userEvent.setup();
     render(<UserMenu guestLabel="Tài khoản" linkClassName="x" />);
 
@@ -101,7 +101,7 @@ describe("UserMenu", () => {
   });
 
   it("bấm một mục trong menu thì menu đóng lại", async () => {
-    mockSession({ full_name: "Lê Hoa", role: "user" });
+    mockSession({ id: "u-1", full_name: "Lê Hoa", role: "user" });
     const user = userEvent.setup();
     render(<UserMenu guestLabel="Tài khoản" linkClassName="x" />);
 
@@ -112,7 +112,7 @@ describe("UserMenu", () => {
   });
 
   it("avatar hiện chữ cái đầu của tên", async () => {
-    mockSession({ full_name: "Nguyễn Văn an", role: "user" });
+    mockSession({ id: "u-1", full_name: "Nguyễn Văn an", role: "user" });
     render(<UserMenu guestLabel="Tài khoản" linkClassName="x" />);
     await screen.findByRole("button", { name: /Nguyễn Văn an/ });
     expect(screen.getAllByText("A").length).toBeGreaterThan(0);

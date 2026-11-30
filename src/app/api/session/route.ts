@@ -10,7 +10,7 @@ export async function GET() {
   let body: SessionResponse = { user: null };
   try {
     const user = await getSessionUser();
-    if (user) body = { user: { full_name: user.full_name, role: user.role } };
+    if (user) body = { user: { id: user.id, full_name: user.full_name, role: user.role } };
   } catch {
     // Backend lỗi: header hiện như khách, không làm hỏng trang
   }

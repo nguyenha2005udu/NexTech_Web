@@ -3,9 +3,11 @@
 // FDD 3.1–3.3 — Khung chat với trợ lý AI (Figma 02.01, 02.02, 02.05).
 // Câu trả lời lấy từ assistant-service qua Server Action (backend trả trọn câu, không stream).
 // Ở /assistant hội thoại nằm trong useAssistantStore (sessionStorage); ở /assistant/[id] là hội thoại đã lưu.
+// Có `onClose` = dạng thẻ chat nổi ở góc màn hình (AssistantLauncher), dùng chung hội thoại theo phiên với /assistant.
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SparkleIcon } from "@/components/ui/icons";
+import { CloseIcon, SparkleIcon } from "@/components/ui/icons";
 import { routes } from "@/config/routes";
 import { CHAT_MESSAGE_MAX, type ChatMessage, type ConversationDetail } from "@/entities/conversation";
 import { saveGuestConversations, sendAssistantMessage, startAssistantConversation } from "../actions";
@@ -21,11 +23,15 @@ type Props = {
   userId: string | null;
   /** Hội thoại đã lưu (trang /assistant/[id]); không có = hội thoại theo phiên ở /assistant */
   conversation?: ConversationDetail;
+  /** Có = hiển thị dạng thẻ chat nổi, kèm nút mở trang đầy đủ và nút đóng */
+  onClose?: () => void;
 };
 
-export function ChatPanel({ userId, conversation }: Props) {
+export function ChatPanel({ userId, conversation, onClose }: Props) {
   const router = useRouter();
   const persisted = !conversation;
+  const popup = onClose !== undefined;
+  const Heading = popup ? "h2" : "h1";
 
   const storeId = useAssistantStore((s) => s.conversationId);
   const storeMessages = useAssistantStore((s) => s.messages);
@@ -45,6 +51,7 @@ export function ChatPanel({ userId, conversation }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const conversationId = persisted ? storeId : localId;
   const messages = persisted ? storeMessages : localMessages;
@@ -59,6 +66,11 @@ export function ChatPanel({ userId, conversation }: Props) {
       setHydrated(true);
     });
   }, [persisted, userId]);
+
+  // Thẻ nổi vừa mở: đặt con trỏ vào ô nhập để gõ luôn
+  useEffect(() => {
+    if (popup) inputRef.current?.focus();
+  }, [popup]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -140,20 +152,31 @@ export function ChatPanel({ userId, conversation }: Props) {
   }
 
   return (
-    <section className={styles.card} aria-labelledby="assistant-title">
+    <section className={`${styles.card} ${popup ? styles.popup : ""}`} aria-labelledby="assistant-title">
       <div className={styles.cardHead}>
         <span className={styles.headIcon}>
           <SparkleIcon size={20} />
         </span>
         <div className={styles.headText}>
-          <h1 id="assistant-title" className={styles.cardTitle}>
+          <Heading id="assistant-title" className={styles.cardTitle}>
             Trợ lý NexTech
-          </h1>
+          </Heading>
           <p className={styles.cardSub}>Tư vấn thiết bị theo nhu cầu và ngân sách của bạn</p>
         </div>
-        <span className={`${styles.badge} ${isGuest ? "" : styles.badgeUser}`}>
-          {isGuest ? "Phiên khách" : "Đã đăng nhập"}
-        </span>
+        {popup ? (
+          <div className={styles.headActions}>
+            <Link href={routes.assistant} className={styles.headLink} onClick={onClose}>
+              Mở rộng
+            </Link>
+            <button type="button" className={styles.headClose} onClick={onClose} aria-label="Đóng trợ lý AI">
+              <CloseIcon size={18} />
+            </button>
+          </div>
+        ) : (
+          <span className={`${styles.badge} ${isGuest ? "" : styles.badgeUser}`}>
+            {isGuest ? "Phiên khách" : "Đã đăng nhập"}
+          </span>
+        )}
       </div>
 
       <div ref={listRef} className={styles.messages} role="log" aria-live="polite" aria-label="Nội dung hội thoại">
@@ -183,6 +206,7 @@ export function ChatPanel({ userId, conversation }: Props) {
             Nhập câu hỏi của bạn
           </label>
           <input
+            ref={inputRef}
             id="assistant-input"
             className={styles.input}
             value={draft}
