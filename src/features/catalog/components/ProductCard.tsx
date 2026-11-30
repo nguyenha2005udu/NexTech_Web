@@ -16,7 +16,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       <Link href={routes.product(product.slug)} className={styles.link}>
         <div className={styles.media}>
           {image ? (
-            <Image src={image.src} alt={image.alt} width={288} height={216} className={styles.image} priority={priority} />
+            <Image src={image.src} alt={image.alt} width={320} height={320} className={styles.image} priority={priority} />
           ) : (
             <ImageIcon size={40} className={styles.placeholder} />
           )}

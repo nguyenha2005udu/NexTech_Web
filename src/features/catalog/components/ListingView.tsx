@@ -1,6 +1,5 @@
 import { Suspense, type ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "@/components/ui/Breadcrumbs";
-import { PageBack } from "@/components/ui/PageBack";
 import type { FilterFacets } from "@/entities/product";
 import { FilterPanel } from "./FilterPanel";
 import { ListingToolbar } from "./ListingToolbar";
@@ -16,13 +15,11 @@ type Props = {
   children: ReactNode;
 };
 
-/** Khung trang danh sách kiểu AI-SHOPPING-ASSISTANT: nút quay lại + breadcrumb, bộ lọc trái, tiêu đề + sắp xếp + kết quả. */
+/** Khung trang danh sách kiểu AI-SHOPPING-ASSISTANT: breadcrumb, bộ lọc trái, tiêu đề + sắp xếp + kết quả. */
 export function ListingView({ crumbs, title, description, count, facets, children }: Props) {
   return (
     <main className={styles.page}>
-      <PageBack>
-        <Breadcrumbs items={crumbs} />
-      </PageBack>
+      <Breadcrumbs items={crumbs} />
       <div className={styles.layout}>
         <Suspense fallback={<aside className={styles.sidebar} aria-busy="true" />}>
           <FilterPanel facets={facets} />
