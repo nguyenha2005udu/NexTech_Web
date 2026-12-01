@@ -55,11 +55,31 @@ export async function apiFetch<T>(
   );
 }
 
+/** Lỗi tạm thời của gateway (service trên Render đang khởi động lại / quá tải) — đáng thử lại. */
+const TRANSIENT_STATUS = new Set([502, 503, 504]);
+/** Chờ trước mỗi lần thử lại lúc build: tối đa 3 lần gọi, chờ tổng 15 giây. */
+const BUILD_RETRY_DELAYS_MS = [5_000, 10_000];
+
 /**
  * GET dữ liệu công khai (catalog) cho trang SSG/ISR: KHÔNG đọc cookie nên không làm trang thành dynamic,
  * và cho phép cache theo `revalidate` (giây).
+ * Lúc `next build`, một lỗi 502/503/504 làm hỏng cả lần deploy, nên thử lại vài lần. Khi chạy thật thì không
+ * thử lại: ISR giữ trang cũ khi lỗi, còn trang SSR không nên bắt người dùng chờ thêm.
  */
 export async function apiFetchPublic<T>(path: string, revalidate = 60): Promise<T> {
+  const delays = process.env.NEXT_PHASE === "phase-production-build" ? BUILD_RETRY_DELAYS_MS : [];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetchPublicOnce<T>(path, revalidate);
+    } catch (err) {
+      const delay = delays[attempt];
+      if (delay === undefined || !(err instanceof ApiError && TRANSIENT_STATUS.has(err.status))) throw err;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+}
+
+async function fetchPublicOnce<T>(path: string, revalidate: number): Promise<T> {
   let res: Response;
   try {
     res = await fetch(new URL(path, apiBaseUrl()), {

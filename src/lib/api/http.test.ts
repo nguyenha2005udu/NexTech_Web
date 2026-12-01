@@ -125,4 +125,51 @@ describe("apiFetchPublic", () => {
     fetchMock.mockRejectedValue(new Error("ECONNREFUSED"));
     await expect(apiFetchPublic("/api/products")).rejects.toMatchObject({ status: 503 });
   });
+
+  it("khi chạy thật: lỗi 502 ném ra ngay, không thử lại", async () => {
+    fetchMock.mockResolvedValue(new Response("", { status: 502 }));
+    await expect(apiFetchPublic("/api/products")).rejects.toMatchObject({ status: 502 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  describe("lúc next build", () => {
+    beforeEach(() => {
+      process.env.NEXT_PHASE = "phase-production-build";
+      jest.useFakeTimers();
+    });
+    afterEach(() => {
+      delete process.env.NEXT_PHASE;
+      jest.useRealTimers();
+    });
+
+    it("thử lại khi gateway trả 502 rồi trả dữ liệu khi backend đã lên", async () => {
+      fetchMock
+        .mockResolvedValueOnce(new Response("", { status: 502 }))
+        .mockRejectedValueOnce(new Error("ECONNRESET"))
+        .mockResolvedValueOnce(jsonResponse(200, { id: "p-1" }));
+
+      const result = apiFetchPublic("/api/products/p-1");
+      await jest.advanceTimersByTimeAsync(15_000);
+
+      await expect(result).resolves.toEqual({ id: "p-1" });
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
+    it("hết 3 lần vẫn lỗi thì ném lỗi cuối", async () => {
+      fetchMock.mockResolvedValue(new Response("", { status: 504 }));
+
+      const result = apiFetchPublic("/api/products");
+      const assertion = expect(result).rejects.toMatchObject({ status: 504 });
+      await jest.advanceTimersByTimeAsync(15_000);
+
+      await assertion;
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
+    it("lỗi không tạm thời (404) thì không thử lại", async () => {
+      fetchMock.mockResolvedValue(jsonResponse(404, { statusCode: 404, message: "Không tìm thấy" }));
+      await expect(apiFetchPublic("/api/products/x")).rejects.toMatchObject({ status: 404 });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
 });

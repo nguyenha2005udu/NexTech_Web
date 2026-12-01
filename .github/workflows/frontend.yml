@@ -47,6 +47,18 @@ jobs:
           node-version: 22.x
       - run: npm install --global vercel@latest
       - run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      # Backend chạy gói miễn phí của Render: không có truy cập thì service ngủ, gọi lần đầu mất ~30s và gateway
+      # có thể trả 502 làm hỏng bước prerender. Đánh thức trước khi build; quá 2 phút vẫn build tiếp (chỉ cảnh báo).
+      - name: Wake up backend
+        run: |
+          API_BASE_URL=$(grep '^API_BASE_URL=' .vercel/.env.production.local 2>/dev/null | cut -d= -f2- | tr -d '"') || true
+          if [ -z "$API_BASE_URL" ]; then echo "::warning::Không đọc được API_BASE_URL, bỏ qua bước đánh thức"; exit 0; fi
+          for i in $(seq 1 8); do
+            curl -fs -o /dev/null --max-time 30 "$API_BASE_URL/api/products?limit=1" \
+              && curl -fs -o /dev/null --max-time 30 "$API_BASE_URL/api/categories" && exit 0
+            sleep 10
+          done
+          echo "::warning::Backend chưa phản hồi sau 2 phút, vẫn build tiếp"
       - run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
       - id: deploy
         run: echo "url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})" >> "$GITHUB_OUTPUT"
