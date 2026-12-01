@@ -12,4 +12,9 @@ export const userService = {
     ]);
     return { account, shopping: { ...shopping, interests: shopping.interests ?? [] } };
   },
+
+  /** Chỉ hồ sơ mua sắm — popup hỏi nhóm khách cần biết đã chọn `user_segment` chưa. */
+  getShopping(): Promise<ShoppingProfile> {
+    return apiFetch<ShoppingProfile>("/api/users/me/profile");
+  },
 };
