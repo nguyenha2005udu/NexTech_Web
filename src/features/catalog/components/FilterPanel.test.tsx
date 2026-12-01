@@ -78,6 +78,21 @@ describe("FilterPanel", () => {
     expect(lastQuery()).toEqual({ min: "10000000", max: "20000000" });
   });
 
+  it("khoảng giá ngược thì báo lỗi, không ghi lên URL; sửa lại thì lỗi biến mất", async () => {
+    const user = setupUser();
+    renderWithAntd(<FilterPanel facets={facets} />);
+    const from = screen.getByRole("spinbutton", { name: "Giá từ" });
+    await user.type(from, "30000000");
+    await user.type(screen.getByRole("spinbutton", { name: "Giá đến" }), "10000000");
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Giá từ phải nhỏ hơn hoặc bằng giá đến");
+    expect(from).toHaveAttribute("aria-invalid", "true");
+    expect(replace).not.toHaveBeenCalled();
+
+    await user.clear(from);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("chưa nhập giá mà bấm Áp dụng thì không có min/max, vẫn giữ lọc khác", async () => {
     currentSearch = "brand=ASUS";
     const user = setupUser();
