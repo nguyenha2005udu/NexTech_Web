@@ -29,7 +29,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await productService.getBySlug(slug);
-  if (!product) return {};
+  // notFound() ở đây (không trả {}) để trang 404 có tiêu đề "Không tìm thấy trang" thay vì chỉ "NexTech"
+  if (!product) notFound();
   // Ảnh chia sẻ lấy từ ./opengraph-image.tsx (PNG 1200×630), không đặt openGraph.images ở đây.
   // Backend có thể không có mô tả: productMetaDescription luôn trả câu hợp lệ (không để trang thiếu <meta description>).
   const description = productMetaDescription(product);
