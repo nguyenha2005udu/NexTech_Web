@@ -73,7 +73,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 20px 0;
+  /* Đáy chừa chỗ cho nút trợ lý AI nổi (46px, cách đáy 24px — AssistantLauncher.module.css) để không che chữ */
+  padding: 20px 0 82px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 12px;
 }
@@ -98,6 +99,7 @@
 
   .bottom {
     justify-content: center;
+    padding-bottom: 74px; /* nút trợ lý cách đáy 16px trên mobile */
     text-align: center;
   }
 }
