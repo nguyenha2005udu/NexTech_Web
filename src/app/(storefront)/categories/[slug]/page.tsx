@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { routes } from "@/config/routes";
 import { categoryService } from "@/entities/category/service";
-import { getFilterFacets } from "@/entities/product";
+import { SEARCH_PAGE_SIZE, getFilterFacets } from "@/entities/product";
 import { productService } from "@/entities/product/service";
 import { orFallbackAtBuild } from "@/lib/build-safe";
 import { CategoryProductBrowser, ListingView, ProductGrid } from "@/features/catalog";
@@ -56,8 +56,8 @@ export default async function Page({ params }: Props) {
         count={products.length}
         facets={getFilterFacets(products)}
       >
-        {/* Fallback khi prerender: lưới đầy đủ chưa lọc (useSearchParams chỉ có ở client). */}
-        <Suspense fallback={<ProductGrid products={products} columns={4} eagerCount={4} />}>
+        {/* Fallback khi prerender: trang đầu, chưa lọc (useSearchParams chỉ có ở client). */}
+        <Suspense fallback={<ProductGrid products={products.slice(0, SEARCH_PAGE_SIZE)} columns={4} eagerCount={4} />}>
           <CategoryProductBrowser products={products} />
         </Suspense>
       </ListingView>

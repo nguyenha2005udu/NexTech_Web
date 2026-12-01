@@ -56,7 +56,7 @@ describe("CategoryProductBrowser", () => {
   it("không lọc: hiện tất cả sản phẩm kèm số lượng", () => {
     render(<CategoryProductBrowser products={[asus, acer]} />);
     expect(screen.getAllByRole("article")).toHaveLength(2);
-    expect(screen.getByText("Hiển thị 2 / 2 sản phẩm")).toBeInTheDocument();
+    expect(screen.getByText("Hiển thị 1–2 / 2 sản phẩm")).toBeInTheDocument();
   });
 
   it("lọc theo URL ở client: chỉ còn sản phẩm khớp", () => {
@@ -64,7 +64,7 @@ describe("CategoryProductBrowser", () => {
     render(<CategoryProductBrowser products={[asus, acer]} />);
     expect(screen.getByRole("heading", { name: "Acer Aspire 5" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "ASUS Vivobook 15" })).not.toBeInTheDocument();
-    expect(screen.getByText("Hiển thị 1 / 2 sản phẩm")).toBeInTheDocument();
+    expect(screen.getByText("Hiển thị 1–1 / 1 sản phẩm")).toBeInTheDocument();
   });
 
   it("sắp xếp theo giá tăng dần", () => {
@@ -72,6 +72,22 @@ describe("CategoryProductBrowser", () => {
     render(<CategoryProductBrowser products={[asus, acer]} />);
     const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(names).toEqual(["Acer Aspire 5", "ASUS Vivobook 15"]);
+  });
+
+  it("nhiều hơn 24 sản phẩm thì chỉ hiện trang đầu kèm phân trang", () => {
+    const many = Array.from({ length: 30 }, (_, i) => makeProduct({ id: `p-${i}`, name: `SP ${i}` }));
+    render(<CategoryProductBrowser products={many} />);
+    expect(screen.getAllByRole("article")).toHaveLength(24);
+    expect(screen.getByText("Hiển thị 1–24 / 30 sản phẩm")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Trang 2" })).toHaveAttribute("href", "/categories/laptop?page=2");
+  });
+
+  it("?page=2 hiện phần còn lại; trang vượt quá thì về trang cuối", () => {
+    const many = Array.from({ length: 30 }, (_, i) => makeProduct({ id: `p-${i}`, name: `SP ${i}` }));
+    currentSearch = "page=9";
+    render(<CategoryProductBrowser products={many} />);
+    expect(screen.getAllByRole("article")).toHaveLength(6);
+    expect(screen.getByText("Hiển thị 25–30 / 30 sản phẩm")).toBeInTheDocument();
   });
 
   it("lọc không còn kết quả thì hiện trạng thái trống mặc định", () => {
