@@ -6,7 +6,11 @@ import { PriceAlertButton } from "./PriceAlertButton";
 import { PriceAlertList } from "./PriceAlertList";
 
 const refresh = jest.fn();
-jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+const push = jest.fn();
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh, push }),
+  usePathname: () => "/products/p-asus",
+}));
 jest.mock("../actions", () => ({ createPriceAlert: jest.fn(), removePriceAlert: jest.fn() }));
 const mockCreate = jest.mocked(createPriceAlert);
 const mockRemove = jest.mocked(removePriceAlert);
@@ -23,7 +27,23 @@ const alert = (override: Partial<PriceAlert> = {}): PriceAlert => ({
 });
 const asus = makeProduct({ id: "p-asus", slug: "asus-vivobook-15", name: "ASUS Vivobook 15", price: 14_990_000 });
 
+/** PriceAlertButton hỏi /api/session trước khi mở hộp thoại */
+function mockSession(user: unknown) {
+  global.fetch = jest.fn(() => Promise.resolve({ json: () => Promise.resolve({ user }) })) as unknown as typeof fetch;
+}
+
 describe("PriceAlertButton", () => {
+  beforeEach(() => mockSession({ id: "u-1", full_name: "An", role: "user" }));
+
+  it("khách bấm Theo dõi giá thì sang đăng nhập kèm callbackUrl về trang sản phẩm, không mở hộp thoại", async () => {
+    mockSession(null);
+    const user = setupUser();
+    renderWithProviders(<PriceAlertButton productId="p-asus" productName="ASUS Vivobook 15" price={14_990_000} />);
+    await user.click(screen.getByRole("button", { name: /Theo dõi giá/ }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/login?callbackUrl=%2Fproducts%2Fp-asus"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   async function openDialog() {
     const user = setupUser();
     renderWithProviders(<PriceAlertButton productId="p-asus" productName="ASUS Vivobook 15" price={14_990_000} />);
