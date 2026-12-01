@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { USER_SEGMENTS } from "@/entities/user";
 
 // FDD 1.2.1 — schema dùng chung cho form (client) và Server Action (server).
 // Giới hạn khớp UpdateMeDto / UpdateProfileDto của identity-service (profile.dto.ts).
@@ -15,10 +16,13 @@ export const phoneSchema = z
   .trim()
   .refine((v) => v === "" || /^[0-9+ ]{8,15}$/.test(v), "Số điện thoại không hợp lệ");
 
+/** Nhóm khách hàng: chỉ nhận 1 trong 3 mã (backend nhận chuỗi bất kỳ nên FE tự chặn). */
+export const userSegmentSchema = z.enum(USER_SEGMENTS, { error: "Vui lòng chọn một nhóm" });
+
 export const profileFormSchema = z.object({
   fullName: fullNameSchema,
   phone: phoneSchema.default(""),
-  userSegment: z.string().trim().max(50, "Tối đa 50 ký tự").nullish(),
+  userSegment: userSegmentSchema.nullish(),
   occupation: z.string().trim().max(100, "Tối đa 100 ký tự").nullish(),
   ageRange: z.string().trim().max(20, "Tối đa 20 ký tự").nullish(),
   interests: z.array(z.string().trim().min(1).max(50, "Mỗi sở thích tối đa 50 ký tự")).max(20, "Tối đa 20 sở thích").default([]),

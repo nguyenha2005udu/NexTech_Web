@@ -5,7 +5,7 @@
 import { useEffect } from "react";
 import { App, Descriptions, Drawer, Empty, Tag, Tooltip } from "antd";
 import type { DescriptionsProps } from "antd";
-import { userRoleMeta, userStatusMeta, type AdminUserDetail } from "@/entities/user";
+import { userRoleMeta, userSegmentLabel, userStatusMeta, type AdminUserDetail } from "@/entities/user";
 import { useAdminListParams } from "@/hooks/useAdminListParams";
 import { formatDate, formatUserCode } from "@/lib/format";
 import { isSelf } from "../user.rules";
@@ -59,7 +59,7 @@ function accountItems(u: AdminUserDetail, self: boolean): DescriptionsProps["ite
 
 function profileItems(profile: NonNullable<AdminUserDetail["profile"]>): DescriptionsProps["items"] {
   return [
-    { key: "segment", label: "Nhóm khách hàng", children: dash(profile.user_segment) },
+    { key: "segment", label: "Nhóm khách hàng", children: dash(profile.user_segment && userSegmentLabel(profile.user_segment)) },
     { key: "occupation", label: "Nghề nghiệp", children: dash(profile.occupation) },
     { key: "age", label: "Độ tuổi", children: dash(profile.age_range) },
     {
