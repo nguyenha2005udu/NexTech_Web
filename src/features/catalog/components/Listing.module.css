@@ -63,6 +63,17 @@
   padding-bottom: 14px;
 }
 
+.sidebarActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Nút thu gọn chỉ hiện khi bộ lọc nằm trên lưới (≤ 991px) */
+.filterToggle {
+  display: none;
+}
+
 .sidebarTitle {
   font-size: 16px;
   font-weight: 700;
@@ -258,7 +269,22 @@
   /* Một cột: bộ lọc nằm trên lưới, không cần dính theo cuộn */
   .sidebar {
     position: static;
+    min-height: 0;
     max-height: none;
+  }
+
+  /* Mặc định thu gọn để sản phẩm hiện ngay dưới bộ lọc */
+  .filterToggle {
+    display: inline;
+  }
+
+  /* Thu gọn: chỉ còn dòng tiêu đề + nút */
+  .sidebar[data-open="false"] > :not(.sidebarHeader) {
+    display: none;
+  }
+
+  .sidebar[data-open="false"] .sidebarHeader {
+    padding-bottom: 0;
   }
 }
 
