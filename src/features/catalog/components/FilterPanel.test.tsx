@@ -25,12 +25,12 @@ beforeEach(() => {
 afterEach(() => jest.clearAllMocks());
 
 describe("FilterPanel", () => {
-  it("hiện các nhóm thương hiệu, RAM, bộ xử lý từ facets", () => {
+  it("hiện nhóm thương hiệu; tạm chưa có nhóm RAM, bộ xử lý", () => {
     renderWithAntd(<FilterPanel facets={facets} />);
     expect(screen.getByRole("group", { name: "Thương hiệu" })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "RAM" })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Bộ xử lý" })).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Acer" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "RAM" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Bộ xử lý" })).not.toBeInTheDocument();
   });
 
   it("nút 'Hiện bộ lọc' mở/thu gọn phần lựa chọn (dùng trên mobile)", async () => {
@@ -43,16 +43,14 @@ describe("FilterPanel", () => {
   });
 
   it("ẩn nhóm không có lựa chọn nào", () => {
-    renderWithAntd(<FilterPanel facets={{ brands: ["ASUS"], rams: [], cpus: [] }} />);
-    expect(screen.queryByRole("group", { name: "RAM" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "Bộ xử lý" })).not.toBeInTheDocument();
+    renderWithAntd(<FilterPanel facets={{ brands: [], rams: [], cpus: [] }} />);
+    expect(screen.queryByRole("group", { name: "Thương hiệu" })).not.toBeInTheDocument();
   });
 
   it("đánh dấu sẵn các giá trị đang có trên URL", () => {
-    currentSearch = "brand=ASUS&ram=16+GB";
+    currentSearch = "brand=ASUS";
     renderWithAntd(<FilterPanel facets={facets} />);
     expect(screen.getByRole("checkbox", { name: "ASUS" })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "16 GB" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Acer" })).not.toBeChecked();
   });
 

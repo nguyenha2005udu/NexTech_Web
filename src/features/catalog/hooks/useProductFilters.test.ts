@@ -48,9 +48,9 @@ describe("useProductFilters", () => {
   });
 
   it("toggleValue bỏ giá trị đã chọn", () => {
-    const { result } = renderWithUrl("brand=ASUS,Dell&ram=16 GB");
+    const { result } = renderWithUrl("brand=ASUS,Dell");
     act(() => result.current.toggleValue("brands", "ASUS"));
-    expect(replace).toHaveBeenCalledWith("/categories/laptop?brand=Dell&ram=16+GB", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/categories/laptop?brand=Dell", { scroll: false });
   });
 
   it("clearFilters giữ từ khoá và cách sắp xếp", () => {

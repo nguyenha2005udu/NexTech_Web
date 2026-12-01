@@ -20,9 +20,14 @@ describe("parseProductFilters", () => {
   });
 
   it("tách danh sách phân cách bằng dấu phẩy và gộp tham số lặp", () => {
-    const filters = parseProductFilters({ brand: ["ASUS,Dell", "HP"], ram: "16 GB" });
+    const filters = parseProductFilters({ brand: ["ASUS,Dell", "HP"] });
     expect(filters.brands).toEqual(["ASUS", "Dell", "HP"]);
-    expect(filters.rams).toEqual(["16 GB"]);
+  });
+
+  it("tạm bỏ qua ?ram= ?cpu= (API danh sách chưa có thông số)", () => {
+    const filters = parseProductFilters({ ram: "16GB", cpu: "Intel Core i5" });
+    expect(filters.rams).toEqual([]);
+    expect(filters.cpus).toEqual([]);
   });
 
   it("bỏ qua giá không hợp lệ hoặc âm", () => {
@@ -48,8 +53,6 @@ describe("serializeProductFilters", () => {
     const filters = makeFilters({
       q: "laptop 16 GB",
       brands: ["ASUS", "Dell"],
-      rams: ["16 GB"],
-      cpus: ["Intel Core i5"],
       min: 0,
       max: 20_000_000,
       sort: "price-asc",
