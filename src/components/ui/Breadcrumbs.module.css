@@ -20,6 +20,9 @@
 }
 
 .breadcrumbs [aria-current="page"] {
+  min-width: 0;
   color: var(--c-ink);
   font-weight: 600;
+  /* Tên sản phẩm dài không dấu cách: ngắt giữa chuỗi thay vì tràn khung trên mobile */
+  overflow-wrap: anywhere;
 }
