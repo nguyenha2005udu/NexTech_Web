@@ -96,6 +96,11 @@
   opacity: 0.85;
 }
 
+/* Nút có badge số phủ góc (chuông, giỏ hàng): badge dùng position: absolute nên neo vào nút này */
+.cartLink {
+  position: relative;
+}
+
 .accountButton {
   display: inline-flex;
   align-items: center;
