@@ -57,7 +57,7 @@ export default async function Page({ params }: Props) {
         facets={getFilterFacets(products)}
       >
         {/* Fallback khi prerender: lưới đầy đủ chưa lọc (useSearchParams chỉ có ở client). */}
-        <Suspense fallback={<ProductGrid products={products} columns={4} />}>
+        <Suspense fallback={<ProductGrid products={products} columns={4} eagerCount={4} />}>
           <CategoryProductBrowser products={products} />
         </Suspense>
       </ListingView>
