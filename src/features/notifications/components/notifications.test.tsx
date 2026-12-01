@@ -35,12 +35,18 @@ function respond(body: unknown, status = 200) {
 }
 
 const isMarkRead = (input: unknown) => String((input as Request).url).endsWith("/notifications/read");
+/** Chuông hỏi phiên qua /api/session (fetch(string)); RTK Query gọi fetch(Request). */
+const isSession = (input: unknown) => input === "/api/session";
+const isNotificationsCall = (input: unknown) => input instanceof Request && input.url.includes("/notifications");
+let sessionUser: { id: string; full_name: string; role: "user" } | null;
 
 beforeEach(() => {
   server = page([note(), note({ id: "n-2", title: "Giá đã giảm", type: "price_alert", is_read: true, link: null })], 1);
-  fetchMock = jest.fn(async (input: Request) => {
+  sessionUser = { id: "u-1", full_name: "An", role: "user" };
+  fetchMock = jest.fn(async (input: Request | string) => {
+    if (isSession(input)) return respond({ user: sessionUser });
     if (isMarkRead(input)) {
-      const body = JSON.parse((await input.text()) || "{}") as { ids?: string[] };
+      const body = JSON.parse((await (input as Request).text()) || "{}") as { ids?: string[] };
       const items = server.items.map((n) => (!body.ids || body.ids.includes(n.id) ? { ...n, is_read: true } : n));
       server = page(items, items.filter((n) => !n.is_read).length);
       return respond({ ok: true });
@@ -60,8 +66,9 @@ describe("NotificationBell", () => {
 
   it("chuông chỉ lấy vài thông báo mới nhất (limit nhỏ)", async () => {
     renderWithProviders(<NotificationBell />);
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(String((fetchMock.mock.calls[0]?.[0] as Request).url)).toContain("limit=5");
+    await waitFor(() => expect(fetchMock.mock.calls.some(([input]) => isNotificationsCall(input))).toBe(true));
+    const call = fetchMock.mock.calls.find(([input]) => isNotificationsCall(input));
+    expect(String((call?.[0] as Request).url)).toContain("limit=5");
   });
 
   it("bấm chuông mở dropdown, có link 'Xem tất cả thông báo'", async () => {
@@ -132,8 +139,18 @@ describe("NotificationBell", () => {
     expect(screen.queryByText(/chưa đọc/)).not.toBeInTheDocument();
   });
 
-  it("khách (401) thì chỉ là link, không badge", async () => {
-    fetchMock.mockImplementation(() => respond({ message: "Unauthorized" }, 401));
+  it("khách thì chỉ là link, không gọi API thông báo", async () => {
+    sessionUser = null;
+    renderWithProviders(<NotificationBell />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/session", expect.anything()));
+    expect(screen.getByRole("link", { name: /Thông báo/ })).toHaveAttribute("href", "/account/notifications");
+    expect(fetchMock.mock.calls.some(([input]) => isNotificationsCall(input))).toBe(false);
+  });
+
+  it("phiên hết hạn (401) thì chỉ là link, không badge", async () => {
+    fetchMock.mockImplementation((input: Request | string) =>
+      isSession(input) ? respond({ user: sessionUser }) : respond({ message: "Unauthorized" }, 401),
+    );
     renderWithProviders(<NotificationBell />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     await waitFor(() =>

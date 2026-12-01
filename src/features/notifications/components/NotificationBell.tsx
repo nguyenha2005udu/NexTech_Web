@@ -1,12 +1,14 @@
 "use client";
 
 // FDD 6.2 — Chuông thông báo ở header: badge số chưa đọc, polling 30s, bấm mở dropdown vài thông báo mới nhất.
-// Khách (401) thì chỉ là link tới trang thông báo (sẽ chuyển về /login), không polling.
+// Khách thì chỉ là link tới trang thông báo (sẽ chuyển về /login), không gọi API: hỏi phiên trước (dùng chung
+// request /api/session với UserMenu), chỉ người đã đăng nhập mới lấy thông báo. 401 (phiên vừa hết hạn) cũng coi là khách.
 import { useState } from "react";
 import Link from "next/link";
 import { Dropdown } from "antd";
 import { BellIcon } from "@/components/ui/icons";
 import { routes } from "@/config/routes";
+import { useSessionUser } from "@/lib/auth/session-client";
 import { NOTIFICATION_POLL_MS, useGetNotificationsQuery } from "../api/notificationsApi";
 import { NotificationPreview } from "./NotificationPreview";
 import styles from "./Notifications.module.css";
@@ -24,13 +26,16 @@ type Props = {
 export function NotificationBell({ className, iconOnly = false }: Props) {
   const [stopped, setStopped] = useState(false);
   const [open, setOpen] = useState(false);
+  const sessionUser = useSessionUser();
   const { data, error } = useGetNotificationsQuery(PREVIEW_QUERY, {
+    skip: !sessionUser,
     pollingInterval: stopped ? 0 : NOTIFICATION_POLL_MS,
     refetchOnFocus: !stopped,
   });
-  const isGuest = error !== undefined && "status" in error && error.status === 401;
-  // Khách: ngừng polling (đổi state ngay trong lúc render, không cần effect).
-  if (isGuest && !stopped) setStopped(true);
+  const unauthorized = error !== undefined && "status" in error && error.status === 401;
+  // Phiên hết hạn giữa chừng: ngừng polling (đổi state ngay trong lúc render, không cần effect).
+  if (unauthorized && !stopped) setStopped(true);
+  const isGuest = !sessionUser || unauthorized;
   const unread = isGuest ? 0 : (data?.unread ?? 0);
 
   const label = (

@@ -3,6 +3,7 @@
 // FDD 1.1.6 + header — hiện người đang đăng nhập; rê chuột (hoặc bấm) mở menu tài khoản có nút đăng xuất.
 // Hỏi phiên qua /api/session sau khi trang tải để layout công khai vẫn giữ SSG/ISR (mục 10.1).
 // Hỏi lại mỗi khi đổi trang: đăng nhập xong quay về từ /login thì header cập nhật ngay.
+// Dùng chung request với các component khác trên trang (useSessionUser) nên mỗi lần tải chỉ gọi 1 lần.
 import { useEffect, useId, useRef, useState, type ComponentType, type FocusEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,9 +20,10 @@ import {
 } from "@/components/ui/icons";
 import { routes } from "@/config/routes";
 import { LogoutButton } from "@/features/auth";
+import { useSessionUser, type SessionResponse } from "@/lib/auth/session-client";
 import styles from "./StorefrontHeader.module.css";
 
-export type SessionResponse = { user: { id: string; full_name: string; role: "user" | "admin" } | null };
+export type { SessionResponse };
 
 type Props = { guestLabel: string; linkClassName: string };
 
@@ -45,7 +47,10 @@ function initialOf(fullName: string): string {
 
 export function UserMenu({ guestLabel, linkClassName }: Props) {
   const pathname = usePathname();
-  const [user, setUser] = useState<SessionResponse["user"]>(null);
+  const sessionUser = useSessionUser(pathname);
+  // Bấm đăng xuất thì ẩn tên ngay tại trang đó, không chờ hỏi lại phiên
+  const [loggedOutOn, setLoggedOutOn] = useState<string | null>(null);
+  const user = loggedOutOn === pathname ? null : sessionUser;
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -61,17 +66,6 @@ export function UserMenu({ guestLabel, linkClassName }: Props) {
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/session", { signal: controller.signal, cache: "no-store" })
-      .then((res) => res.json() as Promise<SessionResponse>)
-      .then((data) => setUser(data.user))
-      .catch(() => {
-        // Huỷ do đổi trang hoặc lỗi mạng: giữ nguyên trạng thái hiện tại
-      });
-    return () => controller.abort();
-  }, [pathname]);
 
   if (!user) {
     return (
@@ -113,7 +107,7 @@ export function UserMenu({ guestLabel, linkClassName }: Props) {
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       // Bấm đăng xuất thì ẩn tên ngay; Server Action xoá cookie rồi chuyển về trang chủ
-      onSubmit={() => setUser(null)}
+      onSubmit={() => setLoggedOutOn(pathname)}
     >
       <button
         ref={triggerRef}
