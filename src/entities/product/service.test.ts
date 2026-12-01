@@ -77,13 +77,43 @@ describe("productService", () => {
       specs: [{ spec_key: "RAM", spec_value: "16", spec_unit: "GB" }],
       tags: [{ name: "Gaming" }],
       images: [
-        { image_url: "b", is_primary: false, sort_order: 0 },
-        { image_url: "a", is_primary: true, sort_order: 1 },
+        { image_url: "https://res.cloudinary.com/demo/b.jpg", is_primary: false, sort_order: 0 },
+        { image_url: "https://res.cloudinary.com/demo/a.jpg", is_primary: true, sort_order: 1 },
       ],
     });
     const p = await productService.getBySlug("p1");
     expect(p).toMatchObject({ categorySlug: "c1", ram: "16 GB", inStock: true, tag: "Gaming", reviewCount: 2, rating: 4.5 });
-    expect(p?.images.map((i) => i.src)).toEqual(["a", "b"]);
+    expect(p?.images.map((i) => i.src)).toEqual([
+      "https://res.cloudinary.com/demo/a.jpg",
+      "https://res.cloudinary.com/demo/b.jpg",
+    ]);
+  });
+
+  it("bỏ ảnh ở host chưa khai báo cho next/image (trang không sập, hiện khung chưa có ảnh)", async () => {
+    fetchMock.mockResolvedValueOnce({
+      id: "p1",
+      name: "Dell Inspiron 15",
+      category_id: null,
+      brand: "Dell",
+      price: "100",
+      rating: null,
+      description: null,
+      stock_quantity: 3,
+      is_active: true,
+      images: [
+        { image_url: "https://tse1.mm.bing.net/th?id=x", is_primary: true, sort_order: 0 },
+        { image_url: "https://res.cloudinary.com/demo/ok.jpg", is_primary: false, sort_order: 1 },
+      ],
+    });
+    const p = await productService.getBySlug("p1");
+    expect(p?.images.map((i) => i.src)).toEqual(["https://res.cloudinary.com/demo/ok.jpg"]);
+
+    fetchMock.mockResolvedValueOnce({
+      items: [rawItem({ primary_image: "https://tse1.mm.bing.net/th?id=x" })],
+      total: 1,
+      page: 1,
+    });
+    expect((await productService.listPopular())[0]?.images).toEqual([]);
   });
 
   it("getBySlug trả null khi 404, ném lại lỗi khác", async () => {
