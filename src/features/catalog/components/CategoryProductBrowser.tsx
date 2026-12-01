@@ -18,7 +18,7 @@ export function CategoryProductBrowser({ products }: { products: Product[] }) {
   if (!visible.length) return <EmptyResult />;
   return (
     <>
-      <ProductGrid products={visible} columns={3} />
+      <ProductGrid products={visible} columns={4} />
       <ResultCount shown={visible.length} total={products.length} />
     </>
   );

@@ -1,54 +1,65 @@
+/* Chân trang kiểu AI-SHOPPING-ASSISTANT: nền navy, vạch chuyển cam mảnh ở đỉnh, lưới 4 cột */
 .footer {
-  background: var(--c-header);
-  padding: 28px 16px 22px;
-  color: #c3c6d4;
+  background: var(--c-footer);
+  color: var(--color-on-navy-muted);
+  border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, #f26d21, #c2410c) 1;
 }
 
 .inner {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-width: var(--container);
+  max-width: var(--container-narrow);
   margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: content-box;
 }
 
-.top,
-.bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 24px;
+.grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+  gap: 40px;
+  padding: 48px 0 32px;
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 21px;
-  color: #ececf2;
-}
-
-.links a {
-  transition: color 0.15s ease;
-}
-
-.links a:hover {
-  color: var(--c-accent-soft);
-}
-
-.bottom {
-  padding-top: 18px;
-  border-top: 1px solid #39394c;
+.about p {
+  max-width: 36ch;
+  margin: 16px 0 0;
   font-size: 13px;
-  line-height: 20px;
+  line-height: 1.75;
+}
+
+.heading {
+  margin: 0 0 16px;
+  font-family: var(--font-heading), var(--font-body), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-on-navy);
+}
+
+.link {
+  display: block;
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--color-on-navy-muted);
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.link:hover {
+  color: #fda474;
+  transform: translateX(3px);
+}
+
+.contact {
+  font-size: 13px;
+  line-height: 2;
 }
 
 .hotline {
-  font-weight: 800;
-  color: var(--c-accent-text);
+  font-weight: 700;
+  color: #fda474;
 }
 
 .hotline:hover {
@@ -56,10 +67,43 @@
   text-underline-offset: 3px;
 }
 
-@media (max-width: 575px) {
-  .top,
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+}
+
+@media (max-width: 991px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .about {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 32px 0 24px;
+  }
+
   .bottom {
-    flex-direction: column;
-    align-items: flex-start;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link:hover {
+    transform: none;
   }
 }

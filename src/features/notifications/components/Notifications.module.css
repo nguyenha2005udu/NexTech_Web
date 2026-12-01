@@ -201,3 +201,11 @@
   font-weight: 700;
   color: var(--c-primary-text);
 }
+
+/* Chuông chỉ có icon ở header: chấm số phủ ở góc trên phải thay vì nằm cạnh chữ */
+.badgeOverlay {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  margin: 0;
+}

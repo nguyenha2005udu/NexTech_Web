@@ -17,54 +17,68 @@ function priceLabel({ min, max }: Pick<ProductFilters, "min" | "max">): string |
   return null;
 }
 
-export function ListingToolbar() {
+type Props = { title: string; count?: number; description?: string };
+
+export function ListingToolbar({ title, count, description }: Props) {
   const { filters, setFilters, toggleValue } = useProductFilters();
   const price = priceLabel(filters);
   const listKeys: ListFilterKey[] = ["brands", "rams", "cpus"];
+  const hasChips = listKeys.some((key) => filters[key].length > 0) || price !== null;
 
   return (
-    <div className={styles.toolbar}>
-      <ul className={styles.chips} aria-label="Bộ lọc đang áp dụng">
-        {listKeys.flatMap((key) =>
-          filters[key].map((value) => (
-            <li key={`${key}-${value}`}>
+    <>
+      <div className={styles.toolbar}>
+        <div className={styles.titleBlock}>
+          <h1 className={styles.title}>
+            {title}
+            {count !== undefined ? <span className={styles.titleCount}> ({count})</span> : null}
+          </h1>
+          {description ? <p className={styles.description}>{description}</p> : null}
+        </div>
+        <Select<ProductSort>
+          aria-label="Sắp xếp"
+          value={filters.sort}
+          onChange={(sort) => setFilters({ ...filters, sort })}
+          options={SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+          labelRender={({ label }) => <span className={styles.sortLabel}>Sắp xếp: {label}</span>}
+          prefix={<SlidersIcon />}
+          popupMatchSelectWidth={false}
+          className={styles.sort}
+        />
+      </div>
+      {hasChips ? (
+        <ul className={styles.chips} aria-label="Bộ lọc đang áp dụng">
+          {listKeys.flatMap((key) =>
+            filters[key].map((value) => (
+              <li key={`${key}-${value}`}>
+                <button
+                  type="button"
+                  className={`${styles.chip} ${styles.chipAccent}`}
+                  onClick={() => toggleValue(key, value)}
+                  aria-label={`Bỏ lọc ${LABEL_PREFIX[key]}${value}`}
+                >
+                  {LABEL_PREFIX[key]}
+                  {value}
+                  <CloseIcon size={14} />
+                </button>
+              </li>
+            )),
+          )}
+          {price ? (
+            <li>
               <button
                 type="button"
-                className={`${styles.chip} ${styles.chipAccent}`}
-                onClick={() => toggleValue(key, value)}
-                aria-label={`Bỏ lọc ${LABEL_PREFIX[key]}${value}`}
+                className={styles.chip}
+                onClick={() => setFilters({ ...filters, min: undefined, max: undefined })}
+                aria-label={`Bỏ lọc giá ${price}`}
               >
-                {LABEL_PREFIX[key]}
-                {value}
+                {price}
                 <CloseIcon size={14} />
               </button>
             </li>
-          )),
-        )}
-        {price ? (
-          <li>
-            <button
-              type="button"
-              className={styles.chip}
-              onClick={() => setFilters({ ...filters, min: undefined, max: undefined })}
-              aria-label={`Bỏ lọc giá ${price}`}
-            >
-              {price}
-              <CloseIcon size={14} />
-            </button>
-          </li>
-        ) : null}
-      </ul>
-      <Select<ProductSort>
-        aria-label="Sắp xếp"
-        value={filters.sort}
-        onChange={(sort) => setFilters({ ...filters, sort })}
-        options={SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-        labelRender={({ label }) => <span className={styles.sortLabel}>Sắp xếp: {label}</span>}
-        prefix={<SlidersIcon />}
-        popupMatchSelectWidth={false}
-        className={styles.sort}
-      />
-    </div>
+          ) : null}
+        </ul>
+      ) : null}
+    </>
   );
 }

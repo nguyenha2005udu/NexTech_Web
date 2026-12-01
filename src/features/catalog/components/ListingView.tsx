@@ -9,26 +9,24 @@ type Props = {
   crumbs: Crumb[];
   title: string;
   description?: string;
+  /** Tổng số sản phẩm khớp, hiện cạnh tiêu đề: "Sản phẩm (161)" */
+  count?: number;
   facets: FilterFacets;
   children: ReactNode;
 };
 
-/** Khung trang danh sách: breadcrumb + tiêu đề + bộ lọc trái + kết quả (Figma 01.02–01.04). */
-export function ListingView({ crumbs, title, description, facets, children }: Props) {
+/** Khung trang danh sách kiểu AI-SHOPPING-ASSISTANT: breadcrumb, bộ lọc trái, tiêu đề + sắp xếp + kết quả. */
+export function ListingView({ crumbs, title, description, count, facets, children }: Props) {
   return (
     <main className={styles.page}>
       <Breadcrumbs items={crumbs} />
-      <div className={styles.heading}>
-        <h1 className={styles.title}>{title}</h1>
-        {description ? <p className={styles.description}>{description}</p> : null}
-      </div>
       <div className={styles.layout}>
         <Suspense fallback={<aside className={styles.sidebar} aria-busy="true" />}>
           <FilterPanel facets={facets} />
         </Suspense>
         <div className={styles.results}>
           <Suspense fallback={<div className={styles.toolbar} />}>
-            <ListingToolbar />
+            <ListingToolbar title={title} count={count} description={description} />
           </Suspense>
           {children}
         </div>

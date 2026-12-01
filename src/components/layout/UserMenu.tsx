@@ -21,7 +21,7 @@ import { routes } from "@/config/routes";
 import { LogoutButton } from "@/features/auth";
 import styles from "./StorefrontHeader.module.css";
 
-export type SessionResponse = { user: { full_name: string; role: "user" | "admin" } | null };
+export type SessionResponse = { user: { id: string; full_name: string; role: "user" | "admin" } | null };
 
 type Props = { guestLabel: string; linkClassName: string };
 

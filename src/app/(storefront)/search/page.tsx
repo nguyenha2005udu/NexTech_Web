@@ -33,12 +33,13 @@ export default async function Page({ searchParams }: Props) {
     <ListingView
       crumbs={[{ label: "Trang chủ", href: routes.home }, { label: "Tìm kiếm" }]}
       title={title}
+      count={total}
       description="Lọc theo thương hiệu, khoảng giá và thông số để chọn cấu hình phù hợp."
       facets={getFilterFacets(all)}
     >
       {items.length ? (
         <>
-          <ProductGrid products={items} columns={3} />
+          <ProductGrid products={items} columns={4} />
           <ResultCount shown={items.length} total={total} from={(result.page - 1) * SEARCH_PAGE_SIZE + 1} />
           <SearchPager filters={filters} page={result.page} totalPages={result.totalPages} />
         </>

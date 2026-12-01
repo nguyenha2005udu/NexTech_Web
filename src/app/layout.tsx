@@ -4,6 +4,7 @@ import { Be_Vietnam_Pro, Nunito_Sans } from "next/font/google";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { siteConfig } from "@/config/site";
+import { themeInitScript } from "@/config/theme-mode";
 import "./globals.css";
 
 const heading = Be_Vietnam_Pro({
@@ -28,7 +29,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="vi" className={`${heading.variable} ${body.variable}`}>
+    // data-theme do script trong <head> đặt trước khi hydrate nên khác HTML server → suppressHydrationWarning.
+    <html lang="vi" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         {/* layer: style antd nằm trong @layer antd → CSS Module của dự án luôn ưu tiên hơn */}
         <AntdRegistry layer>

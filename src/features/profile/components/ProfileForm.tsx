@@ -4,12 +4,12 @@
 import { useTransition } from "react";
 import { App, Button, Form, Input, Select } from "antd";
 import { zodRule } from "@/lib/zod-rule";
-import type { MyProfile } from "@/entities/user";
+import { isUserSegment, USER_SEGMENTS, USER_SEGMENT_LABEL, type MyProfile } from "@/entities/user";
 import { updateProfile } from "../actions";
 import { fullNameSchema, phoneSchema, type ProfileFormInput } from "../schemas";
 import styles from "./profile.module.css";
 
-const SEGMENT_OPTIONS = ["Sinh viên", "Người đi làm", "Phụ huynh", "Khác"].map((v) => ({ value: v }));
+const SEGMENT_OPTIONS = USER_SEGMENTS.map((v) => ({ value: v, label: USER_SEGMENT_LABEL[v] }));
 const AGE_OPTIONS = ["Dưới 18", "18-22", "23-30", "31-40", "Trên 40"].map((v) => ({ value: v }));
 
 export function ProfileForm({ profile }: { profile: MyProfile }) {
@@ -39,7 +39,8 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
       initialValues={{
         fullName: account.full_name,
         phone: account.phone_number ?? "",
-        userSegment: shopping.user_segment ?? undefined,
+        // Giá trị cũ ngoài 3 nhóm thì để trống; không chọn lại thì backend giữ nguyên giá trị cũ
+        userSegment: isUserSegment(shopping.user_segment) ? shopping.user_segment : undefined,
         occupation: shopping.occupation ?? "",
         ageRange: shopping.age_range ?? undefined,
         interests: shopping.interests,
