@@ -1,9 +1,10 @@
 "use client";
 
 // FDD 2.2 — Chip bộ lọc đang áp dụng + sắp xếp (Figma 01.02–01.04)
+import { useMemo } from "react";
 import { Select } from "antd";
 import { CloseIcon, SlidersIcon } from "@/components/ui/icons";
-import { SORT_OPTIONS, type ProductFilters, type ProductSort } from "@/entities/product";
+import { SORT_OPTIONS, applyProductFilters, type Product, type ProductFilters, type ProductSort } from "@/entities/product";
 import { useProductFilters, type ListFilterKey } from "../hooks/useProductFilters";
 import styles from "./Listing.module.css";
 
@@ -17,10 +18,17 @@ function priceLabel({ min, max }: Pick<ProductFilters, "min" | "max">): string |
   return null;
 }
 
-type Props = { title: string; count?: number; description?: string };
+type Props = {
+  title: string;
+  count?: number;
+  description?: string;
+  /** Có thì đếm số sản phẩm khớp bộ lọc hiện tại ở client (trang danh mục lọc ở client), thay cho `count`. */
+  products?: Product[];
+};
 
-export function ListingToolbar({ title, count, description }: Props) {
+export function ListingToolbar({ title, count, description, products }: Props) {
   const { filters, setFilters, toggleValue } = useProductFilters();
+  const shown = useMemo(() => (products ? applyProductFilters(products, filters).length : count), [products, filters, count]);
   const price = priceLabel(filters);
   const listKeys: ListFilterKey[] = ["brands", "rams", "cpus"];
   const hasChips = listKeys.some((key) => filters[key].length > 0) || price !== null;
@@ -31,7 +39,7 @@ export function ListingToolbar({ title, count, description }: Props) {
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>
             {title}
-            {count !== undefined ? <span className={styles.titleCount}> ({count})</span> : null}
+            {shown !== undefined ? <span className={styles.titleCount}> ({shown})</span> : null}
           </h1>
           {description ? <p className={styles.description}>{description}</p> : null}
         </div>

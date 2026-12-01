@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { renderWithAntd, setupUser } from "@/lib/test-utils";
+import { makeProduct, renderWithAntd, setupUser } from "@/lib/test-utils";
 import { ListingToolbar } from "./ListingToolbar";
 
 const replace = jest.fn();
@@ -18,6 +18,17 @@ beforeEach(() => {
 afterEach(() => jest.clearAllMocks());
 
 describe("ListingToolbar", () => {
+  it("có danh sách sản phẩm thì số cạnh tiêu đề đếm theo bộ lọc đang chọn", () => {
+    currentSearch = "brand=Lenovo";
+    const products = [
+      makeProduct({ id: "1", brand: "Lenovo" }),
+      makeProduct({ id: "2", brand: "ASUS" }),
+      makeProduct({ id: "3", brand: "Lenovo" }),
+    ];
+    renderWithAntd(<ListingToolbar title="Laptop" count={3} products={products} />);
+    expect(screen.getByRole("heading", { name: "Laptop (2)" })).toBeInTheDocument();
+  });
+
   it("chưa lọc gì thì không có chip nào", () => {
     renderWithAntd(<ListingToolbar title="Sản phẩm" count={161} />);
     expect(screen.queryByRole("button", { name: /Bỏ lọc/ })).not.toBeInTheDocument();
