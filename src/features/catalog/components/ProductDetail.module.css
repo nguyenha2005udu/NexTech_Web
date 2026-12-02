@@ -112,6 +112,8 @@
   line-height: 1.25;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  /* Tên kiểu ".../512GB/14\"WUXGA/..." không có dấu cách: cho ngắt giữa chuỗi để không tràn khung trên mobile */
+  overflow-wrap: anywhere;
 }
 
 .meta {
