@@ -1,9 +1,11 @@
 "use client";
 
-// FDD 6.1.1 — Đặt giá mục tiêu ở trang chi tiết sản phẩm. Trang là ISR nên không đọc phiên ở đây:
-// khách bấm "Gửi" sẽ bị Server Action chuyển tới /login (mục 10.3 lớp 3).
+// FDD 6.1.1 — Đặt giá mục tiêu ở trang chi tiết sản phẩm. Trang là ISR nên không đọc phiên khi render:
+// bấm "Theo dõi giá" mới hỏi /api/session. Khách được chuyển tới /login?callbackUrl=<trang này> trước khi nhập giá
+// (giống "Mua ngay"), đăng nhập xong quay lại đúng sản phẩm. Server Action vẫn tự chặn khách (mục 10.3 lớp 3).
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { App, Button, InputNumber, Modal } from "antd";
 import { BellIcon } from "@/components/ui/icons";
 import { routes } from "@/config/routes";
@@ -19,6 +21,26 @@ export function PriceAlertButton({ productId, productName, price }: Props) {
   const [target, setTarget] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [checkingSession, setCheckingSession] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  async function openDialog() {
+    setCheckingSession(true);
+    try {
+      const res = await fetch("/api/session", { cache: "no-store" });
+      const { user } = (await res.json()) as { user: unknown };
+      if (!user) {
+        router.push(routes.loginWithCallback(pathname));
+        return;
+      }
+    } catch {
+      // Lỗi mạng: vẫn mở hộp thoại, Server Action chặn nếu là khách
+    } finally {
+      setCheckingSession(false);
+    }
+    setOpen(true);
+  }
 
   // Đóng hộp thoại (đặt xong, hoặc bấm Hủy/✕) thì xoá luôn giá đã nhập: state nằm ở nút nên không tự mất khi Modal
   // huỷ nội dung. Nếu giữ lại, mở lần sau thấy giá cũ và gõ thêm bị nối vào ("150.000" + "140000").
@@ -57,7 +79,7 @@ export function PriceAlertButton({ productId, productName, price }: Props) {
 
   return (
     <>
-      <Button icon={<BellIcon />} onClick={() => setOpen(true)}>
+      <Button icon={<BellIcon />} loading={checkingSession} onClick={openDialog}>
         Theo dõi giá
       </Button>
       <Modal
