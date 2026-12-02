@@ -12,8 +12,12 @@ describe("profileFormSchema", () => {
     expect(r.success && r.data).toMatchObject({ phone: "", interests: [] });
   });
 
-  it.each(["abc", "123", "0901-234-567"])("từ chối số điện thoại sai: %s", (phone) => {
+  it.each(["abc", "123", "0901-234-567", "1234567890", "090123456", "+85 901234567"])("từ chối số điện thoại sai: %s", (phone) => {
     expect(profileFormSchema.safeParse({ ...valid, phone }).success).toBe(false);
+  });
+
+  it.each(["0901234567", "+84901234567", "+84 901 234 567", "02838123456"])("chấp nhận số điện thoại Việt Nam: %s", (phone) => {
+    expect(profileFormSchema.safeParse({ ...valid, phone }).success).toBe(true);
   });
 
   it("từ chối họ tên ngắn hơn 2 ký tự và dài hơn 150 ký tự", () => {
@@ -43,9 +47,13 @@ describe("toAccountBody / toShoppingBody", () => {
     expect(toShoppingBody(v)).toEqual({ user_segment: "freshman", occupation: "CNTT", age_range: "18-22", interests: ["laptop"] });
   });
 
-  it("bỏ khỏi body các ô trống để không ghi đè giá trị cũ", () => {
+  it("số điện thoại trống gửi null để xoá số đã lưu, bỏ khoảng trắng khi có số", () => {
+    expect(toAccountBody(profileFormSchema.parse({ fullName: "Nguyễn Văn A", phone: "" }))).toEqual({ full_name: "Nguyễn Văn A", phone_number: null });
+    expect(toAccountBody(profileFormSchema.parse({ fullName: "Nguyễn Văn A", phone: "+84 901 234 567" }))).toEqual({ full_name: "Nguyễn Văn A", phone_number: "+84901234567" });
+  });
+
+  it("bỏ khỏi body các ô hồ sơ mua sắm trống để không ghi đè giá trị cũ", () => {
     const v = profileFormSchema.parse({ fullName: "Nguyễn Văn A", phone: "", userSegment: null, occupation: "", ageRange: undefined });
-    expect(toAccountBody(v)).toEqual({ full_name: "Nguyễn Văn A" });
     expect(toShoppingBody(v)).toEqual({ interests: [] });
   });
 });

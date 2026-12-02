@@ -10,11 +10,12 @@ export const fullNameSchema = z
   .min(2, "Họ và tên cần ít nhất 2 ký tự")
   .max(150, "Họ và tên tối đa 150 ký tự");
 
-/** Để trống = không đổi (backend không nhận chuỗi rỗng cho số điện thoại). */
+/** Số Việt Nam: bắt đầu bằng 0 hoặc +84, tổng 10–11 chữ số (cho phép khoảng trắng khi gõ). Để trống = xoá số. */
+export const PHONE_REGEX = /^(0|\+84)\d{9,10}$/;
 export const phoneSchema = z
   .string()
   .trim()
-  .refine((v) => v === "" || /^[0-9+ ]{8,15}$/.test(v), "Số điện thoại không hợp lệ");
+  .refine((v) => v === "" || PHONE_REGEX.test(v.replace(/\s+/g, "")), "Số điện thoại không hợp lệ");
 
 /** Nhóm khách hàng: chỉ nhận 1 trong 3 mã (backend nhận chuỗi bất kỳ nên FE tự chặn). */
 export const userSegmentSchema = z.enum(USER_SEGMENTS, { error: "Vui lòng chọn một nhóm" });
@@ -30,9 +31,12 @@ export const profileFormSchema = z.object({
 export type ProfileFormInput = z.input<typeof profileFormSchema>;
 export type ProfileFormValues = z.output<typeof profileFormSchema>;
 
-/** Body `PUT /api/users/me`. Số điện thoại trống thì bỏ khỏi body. */
+/**
+ * Body `PUT /api/users/me`. Số điện thoại trống gửi `null` để xoá số đã lưu (backend từ chối chuỗi rỗng
+ * nhưng nhận null) — nếu bỏ khỏi body thì người dùng không bao giờ xoá được số điện thoại.
+ */
 export function toAccountBody(v: ProfileFormValues) {
-  return { full_name: v.fullName, ...(v.phone && { phone_number: v.phone }) };
+  return { full_name: v.fullName, phone_number: v.phone ? v.phone.replace(/\s+/g, "") : null };
 }
 
 /** Body `PUT /api/users/me/profile`. Ô trống thì bỏ khỏi body để giữ nguyên giá trị cũ. */
