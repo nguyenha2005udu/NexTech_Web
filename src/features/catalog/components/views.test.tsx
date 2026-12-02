@@ -114,18 +114,13 @@ describe("HomeSections", () => {
 });
 
 describe("HomeView", () => {
-  it("hero dẫn tới danh mục đầu tiên; có danh mục và sản phẩm nổi bật", () => {
+  it("hero dẫn tới toàn bộ sản phẩm; có danh mục và sản phẩm nổi bật", () => {
     render(<HomeView categories={categories} featured={[asus, acer]} />);
-    expect(screen.getByRole("link", { name: /Khám phá ngay/ })).toHaveAttribute("href", "/categories/laptop");
+    expect(screen.getByRole("link", { name: /Khám phá ngay/ })).toHaveAttribute("href", "/search");
     expect(screen.getByRole("heading", { name: "Danh mục nổi bật" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Sản phẩm nổi bật" })).toBeInTheDocument();
     expect(screen.getAllByRole("article")).toHaveLength(2);
     expect(screen.getByRole("link", { name: /Xem tất cả/ })).toHaveAttribute("href", "/search");
-  });
-
-  it("chưa có danh mục thì hero dẫn tới trang tìm kiếm", () => {
-    render(<HomeView categories={[]} featured={[]} />);
-    expect(screen.getByRole("link", { name: /Khám phá ngay/ })).toHaveAttribute("href", "/search");
   });
 
   it("nút Theo dõi giá ở hero dẫn tới trang cảnh báo giá", () => {

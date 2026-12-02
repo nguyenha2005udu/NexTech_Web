@@ -13,10 +13,10 @@ type Props = { categories: Category[]; featured: Product[] };
 
 // FDD 2.1 — Trang chủ (Figma 01.01)
 export function HomeView({ categories, featured }: Props) {
-  const exploreHref = categories[0] ? routes.category(categories[0].slug) : routes.search;
   return (
     <main>
-      <HomeHero exploreHref={exploreHref} />
+      {/* "Khám phá ngay" mở toàn bộ sản phẩm: danh mục đầu tiên theo thứ tự hiển thị có thể ít hàng hoặc trùng tên */}
+      <HomeHero exploreHref={routes.search} />
       <div className={styles.container}>
         <CommitmentStrip />
         <section id="danh-muc" className={styles.section} aria-labelledby="featured-categories">
