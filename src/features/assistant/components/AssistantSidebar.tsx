@@ -17,8 +17,8 @@ export function AssistantSidebar(props: Props) {
 
       {props.variant === "guest" ? (
         <>
-          <Link href={routes.assistantHistory} className={styles.navLink}>
-            <ClockIcon size={16} /> Lịch sử hội thoại
+          <Link href={routes.loginWithCallback(routes.assistantHistory)} className={styles.navLink}>
+            <ClockIcon size={16} /> Đăng nhập để xem lịch sử
           </Link>
           <p className={styles.guestNote}>
             Bạn đang chat với tư cách khách, hội thoại chỉ lưu trong phiên này.{" "}
