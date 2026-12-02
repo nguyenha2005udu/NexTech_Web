@@ -7,13 +7,24 @@ import type { AdminOrderDetail, AdminOrderListItem, AdminOrderListQuery, AdminOr
 // FDD 8.2 — Đơn hàng phía quản trị (design/admin/04 §4). Gateway yêu cầu vai trò admin.
 // Đổi trạng thái nằm ở Server Action `features/admin/orders/actions.ts`.
 // order-service trả cột tiền `bigint` dạng chuỗi (`"230000"`) → đổi sang number tại đây.
+// Người nhận: backend (NT.ORDER v1.9, sổ B40) trả object `shipping_address` như đơn của người mua → trải ra
+// 3 trường `shipping_*` mà drawer đọc. Backend cũ chưa có object này → 3 trường null (drawer hiện "—").
 
 type Amount = string | number;
 type RawListItem = Omit<AdminOrderListItem, "total"> & { total: Amount };
 type RawPayment = Omit<AdminOrderPayment, "amount"> & { amount: Amount };
+type RawShipping = { full_address: string; recipient_name: string | null; phone_number: string | null };
 type RawDetail = Omit<
   AdminOrderDetail,
-  "items" | "subtotal" | "shipping_fee" | "discount_amount" | "total" | "payment"
+  | "items"
+  | "subtotal"
+  | "shipping_fee"
+  | "discount_amount"
+  | "total"
+  | "payment"
+  | "shipping_recipient_name"
+  | "shipping_phone_number"
+  | "shipping_full_address"
 > & {
   items: Array<{ product: { id: string; name: string; price: Amount }; quantity: number; product_image?: string | null }>;
   subtotal: Amount;
@@ -21,6 +32,7 @@ type RawDetail = Omit<
   discount_amount: Amount;
   total: Amount;
   payment: RawPayment | null;
+  shipping_address?: RawShipping | null;
 };
 
 const toAmount = (value: Amount | null | undefined): number => {
@@ -29,9 +41,12 @@ const toAmount = (value: Amount | null | undefined): number => {
 };
 
 function toDetail(raw: RawDetail): AdminOrderDetail {
-  const { payment } = raw;
+  const { payment, shipping_address: shipping, ...rest } = raw;
   return {
-    ...raw,
+    ...rest,
+    shipping_recipient_name: shipping?.recipient_name ?? null,
+    shipping_phone_number: shipping?.phone_number ?? null,
+    shipping_full_address: shipping?.full_address ?? null,
     items: raw.items.map((line) => ({
       ...line,
       product: { ...line.product, price: toAmount(line.product.price) },

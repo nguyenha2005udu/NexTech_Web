@@ -68,6 +68,40 @@ describe("adminOrderService.get", () => {
     });
   });
 
+  // Backend NT.ORDER v1.9 (sổ B40): người nhận nằm trong object `shipping_address`, cùng shape đơn của người mua
+  it("đọc người nhận từ shipping_address thành 3 trường shipping_* cho drawer", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ...rawDetail,
+      shipping_address: { full_address: "Số 12, Cầu Giấy, Hà Nội", recipient_name: "Trần B", phone_number: "0912345678" },
+    });
+    const order = await adminOrderService.get(ID);
+    expect(order).toMatchObject({
+      shipping_recipient_name: "Trần B",
+      shipping_phone_number: "0912345678",
+      shipping_full_address: "Số 12, Cầu Giấy, Hà Nội",
+    });
+    expect(order).not.toHaveProperty("shipping_address");
+  });
+
+  it("người nhận để trống ở đơn → null (drawer hiện —); backend cũ chưa có shipping_address → null", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ...rawDetail,
+      shipping_address: { full_address: "1 Lê Lợi", recipient_name: null, phone_number: null },
+    });
+    await expect(adminOrderService.get(ID)).resolves.toMatchObject({
+      shipping_recipient_name: null,
+      shipping_phone_number: null,
+      shipping_full_address: "1 Lê Lợi",
+    });
+
+    mockFetch.mockResolvedValueOnce(rawDetail);
+    await expect(adminOrderService.get(ID)).resolves.toMatchObject({
+      shipping_recipient_name: null,
+      shipping_phone_number: null,
+      shipping_full_address: null,
+    });
+  });
+
   it("chưa có giao dịch → payment null", async () => {
     mockFetch.mockResolvedValueOnce({ ...rawDetail, payment: null });
     await expect(adminOrderService.get(ID)).resolves.toMatchObject({ payment: null });

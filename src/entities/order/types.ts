@@ -46,7 +46,10 @@ export interface AdminOrderDetail {
   id: string;
   /** Snapshot người mua lúc đặt (order-service không JOIN identity). */
   user: { id: string; full_name: string | null; email: string | null; phone_number: string | null };
-  /** BE-4 — 3 trường người nhận chưa có trong response. */
+  /**
+   * Người nhận (snapshot lúc đặt). Backend trả trong object `shipping_address` (NT.ORDER v1.9, sổ B40);
+   * `admin-service` trải ra 3 trường này. `null` khi đơn không ghi hoặc backend cũ chưa trả.
+   */
   shipping_recipient_name?: string | null;
   shipping_phone_number?: string | null;
   shipping_full_address?: string | null;

@@ -1,7 +1,7 @@
 "use client";
 
 // FDD 8.2.2 — Drawer chi tiết đơn (design/admin/04 §2, ảnh 07). Mở theo ?view=<id>; đóng = bỏ ?view.
-// Thiếu thông tin người nhận / ảnh SP (BE-4) → hiện "—" / ô giữ chỗ (✅Q-O3).
+// Thiếu thông tin người nhận (đơn không ghi) / ảnh SP (BE-4, backend chưa trả) → hiện "—" / ô giữ chỗ (✅Q-O3).
 import { useEffect, type ReactNode } from "react";
 import Image from "next/image";
 import { App, Divider, Drawer, Tag } from "antd";
