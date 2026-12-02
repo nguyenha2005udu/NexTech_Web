@@ -1,4 +1,5 @@
 import "server-only";
+import { isAllowedImageSrc } from "@/config/images";
 import { ApiError, apiFetchPublic } from "@/lib/api/http";
 import { toQueryString } from "@/lib/api/query-string";
 import type { Paginated } from "@/types/api";
@@ -72,7 +73,8 @@ function fromListItem(raw: RawListItem): Product {
     reviewCount: 0,
     inStock: true,
     specs: [],
-    images: raw.primary_image ? [{ src: raw.primary_image, alt: raw.name }] : [],
+    // Ảnh ở host chưa khai báo bị bỏ (giao diện hiện khung "chưa có ảnh") thay vì làm sập trang — src/config/images.ts
+    images: raw.primary_image && isAllowedImageSrc(raw.primary_image) ? [{ src: raw.primary_image, alt: raw.name }] : [],
   };
 }
 
@@ -80,6 +82,7 @@ function fromDetail(raw: RawDetail): Product {
   const specs = (raw.specs ?? []).map((s) => ({ label: s.spec_key, value: specValue(s) }));
   const find = (re: RegExp) => specs.find((s) => re.test(s.label))?.value;
   const images = [...(raw.images ?? [])]
+    .filter((i) => isAllowedImageSrc(i.image_url))
     .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)
     .map((i) => ({ src: i.image_url, alt: raw.name }));
   const summary = specs.slice(0, 3).map((s) => s.value).join(" · ");

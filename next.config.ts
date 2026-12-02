@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
+import { REMOTE_IMAGE_HOSTS } from "./src/config/images";
 
 const apiBaseUrl = process.env.API_BASE_URL;
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  // Ảnh sản phẩm do backend lưu trên Cloudinary (next/image cần khai báo host ngoài).
-  images: { remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }] },
+  // Ảnh sản phẩm do backend lưu trên Cloudinary (next/image cần khai báo host ngoài). Danh sách ở src/config/images.ts.
+  images: { remotePatterns: REMOTE_IMAGE_HOSTS.map((hostname) => ({ protocol: "https", hostname })) },
   experimental: {
     serverActions: {
       // Upload ảnh sản phẩm qua Server Action (FDD 7.2): backend nhận tối đa 5MB, Next mặc định chỉ 1MB.
