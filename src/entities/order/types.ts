@@ -1,7 +1,8 @@
 // Đơn hàng — design/admin/04 §4. 6 giá trị `status` của order-service (đã bỏ `simulated_success` của `be/` cũ).
 import type { PaymentMethod, PaymentStatus } from "@/entities/transaction";
 
-export type OrderStatus = "processing" | "pending" | "paid" | "shipped" | "cancelled" | "failed";
+/** `success` không có trong luật chuyển trạng thái hiện hành nhưng vẫn có đơn cũ mang giá trị này → hiển thị "Hoàn tất" (J-1). */
+export type OrderStatus = "processing" | "pending" | "paid" | "shipped" | "cancelled" | "failed" | "success";
 
 /** Một dòng của `GET /api/admin/orders` (tiền đã đổi sang number ở service). */
 export interface AdminOrderListItem {

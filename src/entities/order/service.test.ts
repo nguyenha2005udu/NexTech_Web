@@ -270,6 +270,7 @@ describe("paymentStatusOf", () => {
   it.each([
     ["paid", "success"],
     ["shipped", "success"],
+    ["success", "success"],
     ["cancelled", "failed"],
     ["failed", "failed"],
     ["pending", "pending"],
