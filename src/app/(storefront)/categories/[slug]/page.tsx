@@ -54,6 +54,7 @@ export default async function Page({ params }: Props) {
         title={category.title ?? category.name}
         description={category.description}
         count={products.length}
+        filterableProducts={products}
         facets={getFilterFacets(products)}
       >
         {/* Fallback khi prerender: lưới đầy đủ chưa lọc (useSearchParams chỉ có ở client). */}
