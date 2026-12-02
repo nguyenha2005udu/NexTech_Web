@@ -34,12 +34,12 @@ describe("ListingToolbar", () => {
     expect(screen.queryByRole("button", { name: /Bỏ lọc/ })).not.toBeInTheDocument();
   });
 
-  it("hiện chip cho thương hiệu, RAM, bộ xử lý đang lọc", () => {
+  it("hiện chip cho thương hiệu đang lọc; bỏ qua ?ram= ?cpu=", () => {
     currentSearch = "brand=ASUS&ram=16+GB&cpu=Intel+Core+i5";
     renderWithAntd(<ListingToolbar title="Sản phẩm" count={161} />);
     expect(screen.getByRole("button", { name: "Bỏ lọc ASUS" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Bỏ lọc RAM 16 GB" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Bỏ lọc Intel Core i5" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Bỏ lọc RAM 16 GB" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Bỏ lọc Intel Core i5" })).not.toBeInTheDocument();
   });
 
   it("bấm chip thì bỏ đúng giá trị đó khỏi URL", async () => {

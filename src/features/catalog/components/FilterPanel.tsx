@@ -11,10 +11,9 @@ import { formatNumber } from "@/lib/format";
 import { useProductFilters, type ListFilterKey } from "../hooks/useProductFilters";
 import styles from "./Listing.module.css";
 
+// Nhóm RAM / Bộ xử lý tạm gỡ cho tới khi API danh sách trả thông số (xem parseProductFilters).
 const GROUPS: ReadonlyArray<{ key: ListFilterKey; facet: keyof FilterFacets; title: string }> = [
   { key: "brands", facet: "brands", title: "Thương hiệu" },
-  { key: "rams", facet: "rams", title: "RAM" },
-  { key: "cpus", facet: "cpus", title: "Bộ xử lý" },
 ];
 
 const parseNumber = (v: string | undefined) => Number((v ?? "").replace(/\D/g, ""));

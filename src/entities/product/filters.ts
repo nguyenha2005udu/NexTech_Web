@@ -35,8 +35,10 @@ export function parseProductFilters(params: RawSearchParams): ProductFilters {
   return {
     q: q || undefined,
     brands: toList(params.brand),
-    rams: toList(params.ram),
-    cpus: toList(params.cpu),
+    // Tạm bỏ qua ?ram= ?cpu=: API danh sách sản phẩm chưa trả thông số nên lọc theo RAM/CPU luôn ra 0 kết quả.
+    // Bật lại (toList(params.ram) / toList(params.cpu)) khi backend trả ram/cpu trong GET /api/products.
+    rams: [],
+    cpus: [],
     min: toNumber(params.min),
     max: toNumber(params.max),
     sort: isSort(sort) ? sort : "relevance",
