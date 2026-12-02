@@ -98,12 +98,12 @@ describe("PriceAlertButton", () => {
     expect(input).toHaveValue("12.000.000");
   });
 
-  it("bấm Hủy rồi mở lại thì ô giá và thông báo lỗi đều được xoá", async () => {
+  it("bấm Huỷ rồi mở lại thì ô giá và thông báo lỗi đều được xoá", async () => {
     const { user, dialog } = await openDialog();
     await user.type(within(dialog).getByRole("spinbutton", { name: "Giá mục tiêu (₫)" }), "15000000");
     await user.click(within(dialog).getByRole("button", { name: "Đặt cảnh báo" }));
     expect(await within(dialog).findByRole("alert")).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: "Hủy" }));
+    await user.click(within(dialog).getByRole("button", { name: "Huỷ" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cảnh báo giá" })).not.toBeInTheDocument());
 
     await user.click(screen.getByRole("button", { name: /Theo dõi giá/ }));

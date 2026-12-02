@@ -35,7 +35,7 @@ export function AddressPicker({ open, addresses, selectedId, onSelect, onClose }
       centered
       footer={[
         <Button key="cancel" onClick={onClose}>
-          Hủy
+          Huỷ
         </Button>,
         <Button
           key="ok"

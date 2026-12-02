@@ -42,7 +42,7 @@ export function PriceAlertButton({ productId, productName, price }: Props) {
     setOpen(true);
   }
 
-  // Đóng hộp thoại (đặt xong, hoặc bấm Hủy/✕) thì xoá luôn giá đã nhập: state nằm ở nút nên không tự mất khi Modal
+  // Đóng hộp thoại (đặt xong, hoặc bấm Huỷ/✕) thì xoá luôn giá đã nhập: state nằm ở nút nên không tự mất khi Modal
   // huỷ nội dung. Nếu giữ lại, mở lần sau thấy giá cũ và gõ thêm bị nối vào ("150.000" + "140000").
   function close() {
     setOpen(false);
@@ -86,7 +86,7 @@ export function PriceAlertButton({ productId, productName, price }: Props) {
         open={open}
         title="Cảnh báo giá"
         okText="Đặt cảnh báo"
-        cancelText="Hủy"
+        cancelText="Huỷ"
         confirmLoading={pending}
         onOk={submit}
         onCancel={close}

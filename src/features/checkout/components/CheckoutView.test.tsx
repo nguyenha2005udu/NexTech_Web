@@ -107,12 +107,12 @@ describe("CheckoutView — hộp thoại", () => {
     expect(await screen.findByText("45 Điện Biên Phủ")).toBeInTheDocument();
   });
 
-  it("bấm Hủy thì không đổi địa chỉ, mở lại hộp bắt đầu từ địa chỉ đang dùng", async () => {
+  it("bấm Huỷ thì không đổi địa chỉ, mở lại hộp bắt đầu từ địa chỉ đang dùng", async () => {
     const { user } = renderCheckout();
     await user.click(screen.getByRole("button", { name: "Đổi địa chỉ" }));
     let dialog = await screen.findByRole("dialog", { name: "Chọn địa chỉ giao hàng" });
     await user.click(within(dialog).getByRole("radio", { name: /Văn phòng/ }));
-    await user.click(within(dialog).getByRole("button", { name: "Hủy" }));
+    await user.click(within(dialog).getByRole("button", { name: "Huỷ" }));
     expect(screen.getByText(home.full_address)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Đổi địa chỉ" }));
