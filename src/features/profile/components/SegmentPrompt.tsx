@@ -7,10 +7,10 @@
 // Nằm ở layout công khai nên hỏi phiên sau khi trang tải, không đọc cookie khi render (giữ SSG/ISR).
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { USER_SEGMENTS, USER_SEGMENT_LABEL, type UserSegment } from "@/entities/user";
+import { fetchSession } from "@/lib/auth/session-client";
 import { saveUserSegment } from "../actions";
 import styles from "./SegmentPrompt.module.css";
 
-type SessionBody = { user: { id: string; role: string } | null };
 type SegmentBody = { segment: string | null };
 
 export const segmentAskedKey = (userId: string) => `nt:segment-asked:${userId}`;
@@ -47,8 +47,9 @@ export function SegmentPrompt() {
   useEffect(() => {
     const controller = new AbortController();
     (async () => {
-      const session = await getJson<SessionBody>("/api/session", controller.signal);
-      const user = session?.user;
+      // Dùng chung request /api/session với header (UserMenu, chuông thông báo)
+      const { user } = await fetchSession();
+      if (controller.signal.aborted) return;
       if (!user || user.role !== "user" || wasAsked(user.id)) return;
       const profile = await getJson<SegmentBody>("/api/profile/segment", controller.signal);
       if (!profile) return;
