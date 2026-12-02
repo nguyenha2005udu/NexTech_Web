@@ -33,6 +33,15 @@ describe("FilterPanel", () => {
     expect(screen.getByRole("checkbox", { name: "Acer" })).toBeInTheDocument();
   });
 
+  it("nút 'Hiện bộ lọc' mở/thu gọn phần lựa chọn (dùng trên mobile)", async () => {
+    const user = setupUser();
+    renderWithAntd(<FilterPanel facets={facets} />);
+    const toggle = screen.getByRole("button", { name: "Hiện bộ lọc" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    expect(screen.getByRole("button", { name: "Thu gọn" })).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("ẩn nhóm không có lựa chọn nào", () => {
     renderWithAntd(<FilterPanel facets={{ brands: ["ASUS"], rams: [], cpus: [] }} />);
     expect(screen.queryByRole("group", { name: "RAM" })).not.toBeInTheDocument();

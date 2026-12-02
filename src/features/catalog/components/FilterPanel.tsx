@@ -1,7 +1,9 @@
 "use client";
 
 // FDD 2.2 — Bộ lọc thương hiệu / khoảng giá / thông số (Figma 01.02–01.04)
-import { useState } from "react";
+// Mobile/tablet (một cột): bộ lọc nằm trên lưới nên mặc định thu gọn, bấm "Hiện bộ lọc" mới mở — tránh đẩy sản phẩm
+// đầu tiên xuống gần 2 màn hình. Desktop luôn mở (CSS ẩn nút thu gọn).
+import { useId, useState } from "react";
 import { Button, Checkbox, InputNumber } from "antd";
 import { SlidersIcon } from "@/components/ui/icons";
 import type { FilterFacets } from "@/entities/product";
@@ -22,6 +24,8 @@ export function FilterPanel({ facets }: { facets: FilterFacets }) {
   const [min, setMin] = useState<number | null>(filters.min ?? null);
   const [max, setMax] = useState<number | null>(filters.max ?? null);
   const [syncedFrom, setSyncedFrom] = useState({ min: filters.min, max: filters.max });
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
 
   // Đồng bộ lại ô giá khi URL đổi từ nơi khác (ví dụ bấm "Xóa lọc", bỏ chip).
   if (syncedFrom.min !== filters.min || syncedFrom.max !== filters.max) {
@@ -58,14 +62,25 @@ export function FilterPanel({ facets }: { facets: FilterFacets }) {
   };
 
   return (
-    <aside className={styles.sidebar} aria-label="Bộ lọc sản phẩm">
+    <aside id={panelId} className={styles.sidebar} aria-label="Bộ lọc sản phẩm" data-open={open}>
       <div className={styles.sidebarHeader}>
         <h2 className={styles.sidebarTitle}>Bộ lọc</h2>
-        {hasActiveFilter ? (
-          <button type="button" className={styles.clear} onClick={clearFilters}>
-            Xóa lọc
+        <div className={styles.sidebarActions}>
+          {hasActiveFilter ? (
+            <button type="button" className={styles.clear} onClick={clearFilters}>
+              Xóa lọc
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={`${styles.clear} ${styles.filterToggle}`}
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? "Thu gọn" : "Hiện bộ lọc"}
           </button>
-        ) : null}
+        </div>
       </div>
 
       {brandGroup ? renderGroup(brandGroup) : null}
