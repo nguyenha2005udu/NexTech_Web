@@ -6,11 +6,17 @@ import { searchHref, type ProductFilters } from "@/entities/product";
 import { pageWindow } from "@/lib/pagination";
 import styles from "./Listing.module.css";
 
-type Props = { filters: ProductFilters; page: number; totalPages: number };
+type Props = {
+  filters: ProductFilters;
+  page: number;
+  totalPages: number;
+  /** Trang gốc của link phân trang; mặc định trang tìm kiếm (trang danh mục truyền đường dẫn của nó). */
+  basePath?: string;
+};
 
-export function SearchPager({ filters, page, totalPages }: Props) {
+export function SearchPager({ filters, page, totalPages, basePath = routes.search }: Props) {
   if (totalPages <= 1) return null;
-  const href = (p: number) => searchHref(routes.search, filters, p);
+  const href = (p: number) => searchHref(basePath, filters, p);
 
   return (
     <nav className={styles.pager} aria-label="Phân trang kết quả">
