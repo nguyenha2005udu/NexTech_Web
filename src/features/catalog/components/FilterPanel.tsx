@@ -25,6 +25,8 @@ export function FilterPanel({ facets }: { facets: FilterFacets }) {
   const [syncedFrom, setSyncedFrom] = useState({ min: filters.min, max: filters.max });
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const [priceError, setPriceError] = useState<string | null>(null);
+  const priceErrorId = useId();
 
   // Đồng bộ lại ô giá khi URL đổi từ nơi khác (ví dụ bấm "Xóa lọc", bỏ chip).
   if (syncedFrom.min !== filters.min || syncedFrom.max !== filters.max) {
@@ -88,6 +90,12 @@ export function FilterPanel({ facets }: { facets: FilterFacets }) {
         className={styles.group}
         onSubmit={(e) => {
           e.preventDefault();
+          // Khoảng ngược (30 triệu → 10 triệu) chắc chắn ra 0 kết quả: báo ngay thay vì áp dụng
+          if (min !== null && max !== null && min > max) {
+            setPriceError("Giá từ phải nhỏ hơn hoặc bằng giá đến");
+            return;
+          }
+          setPriceError(null);
           setFilters({ ...filters, min: min ?? undefined, max: max ?? undefined });
         }}
       >
@@ -101,7 +109,13 @@ export function FilterPanel({ facets }: { facets: FilterFacets }) {
               step={500_000}
               controls={false}
               value={min}
-              onChange={setMin}
+              onChange={(v) => {
+                setMin(v);
+                setPriceError(null);
+              }}
+              status={priceError ? "error" : undefined}
+              aria-invalid={priceError ? true : undefined}
+              aria-describedby={priceError ? priceErrorId : undefined}
               formatter={(v) => (v ? formatNumber(Number(v)) : "")}
               parser={parseNumber}
               className={styles.priceInput}
@@ -113,12 +127,23 @@ export function FilterPanel({ facets }: { facets: FilterFacets }) {
               step={500_000}
               controls={false}
               value={max}
-              onChange={setMax}
+              onChange={(v) => {
+                setMax(v);
+                setPriceError(null);
+              }}
+              status={priceError ? "error" : undefined}
+              aria-invalid={priceError ? true : undefined}
+              aria-describedby={priceError ? priceErrorId : undefined}
               formatter={(v) => (v ? formatNumber(Number(v)) : "")}
               parser={parseNumber}
               className={styles.priceInput}
             />
           </div>
+          {priceError ? (
+            <p id={priceErrorId} role="alert" className={styles.priceError}>
+              {priceError}
+            </p>
+          ) : null}
         </fieldset>
         <Button htmlType="submit" block icon={<SlidersIcon />} className={styles.applyButton}>
           Áp dụng

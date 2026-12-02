@@ -157,6 +157,13 @@
   padding-inline: 8px;
 }
 
+.priceError {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--c-price);
+}
+
 .applyButton:global(.ant-btn) {
   margin-top: 0;
 }
