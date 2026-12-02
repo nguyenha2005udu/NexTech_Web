@@ -39,7 +39,7 @@ export default async function Page({ searchParams }: Props) {
     >
       {items.length ? (
         <>
-          <ProductGrid products={items} columns={4} />
+          <ProductGrid products={items} columns={4} eagerCount={4} />
           <ResultCount shown={items.length} total={total} from={(result.page - 1) * SEARCH_PAGE_SIZE + 1} />
           <SearchPager filters={filters} page={result.page} totalPages={result.totalPages} />
         </>
