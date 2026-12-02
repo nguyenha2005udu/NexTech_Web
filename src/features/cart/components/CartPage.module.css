@@ -133,6 +133,14 @@
   padding: 0;
 }
 
+/* Vùng bấm tối thiểu 44px trên thiết bị cảm ứng (D-4). */
+@media (pointer: coarse), (max-width: 767px) {
+  .stepButton:global(.ant-btn) {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 .quantity {
   min-width: 28px;
   padding: 4px 8px;
@@ -163,6 +171,13 @@
 
 .summaryRow dd {
   font-weight: 800;
+}
+
+.selectHint {
+  padding-bottom: 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--c-danger, #b42318);
 }
 
 .summaryNote {
