@@ -17,6 +17,7 @@ export const ORDER_STATUS_META: Record<OrderStatus, OrderStatusMeta> = {
   cancelled: { label: "Đã huỷ", color: "red", barColor: "#f5222d" },
   processing: { label: "Đang tạo đơn", color: "default", barColor: "#8c8c8c" },
   failed: { label: "Thất bại", color: "default", barColor: "#595959" },
+  success: { label: "Hoàn tất", color: "green", barColor: "#52c41a" },
 };
 
 /** 4 trạng thái chính luôn hiện ở dashboard, kể cả khi bằng 0. */

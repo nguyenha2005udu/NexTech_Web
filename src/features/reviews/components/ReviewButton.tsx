@@ -60,7 +60,7 @@ export function ReviewButton({ orderId, productId, productName }: Props) {
         open={open}
         title={`Đánh giá ${productName}`}
         okText="Gửi đánh giá"
-        cancelText="Hủy"
+        cancelText="Huỷ"
         confirmLoading={pending}
         onOk={submit}
         onCancel={close}

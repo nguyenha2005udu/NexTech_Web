@@ -21,4 +21,14 @@ describe("CartSummary", () => {
     renderWithAntd(<CartSummary subtotal={0} selectedCount={0} onCheckout={jest.fn()} />);
     expect(screen.getByRole("button", { name: /Tiến hành đặt hàng/ })).toBeDisabled();
   });
+
+  it("nhắc chọn ít nhất 1 sản phẩm khi chưa chọn gì", () => {
+    renderWithAntd(<CartSummary subtotal={0} selectedCount={0} onCheckout={jest.fn()} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Hãy chọn ít nhất 1 sản phẩm");
+  });
+
+  it("không nhắc khi đã chọn sản phẩm", () => {
+    renderWithAntd(<CartSummary subtotal={1} selectedCount={1} onCheckout={jest.fn()} />);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
 });

@@ -28,6 +28,11 @@ export function CartSummary({ subtotal, selectedCount, onCheckout, checkingOut =
       <p className={styles.totalRow}>
         Tổng cộng <span className={styles.total}>{formatVND(subtotal)}</span>
       </p>
+      {selectedCount === 0 ? (
+        <p className={styles.selectHint} role="status">
+          Hãy chọn ít nhất 1 sản phẩm để đặt hàng.
+        </p>
+      ) : null}
       <Button
         type="primary"
         block

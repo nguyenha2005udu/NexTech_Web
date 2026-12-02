@@ -15,6 +15,9 @@ import styles from "./PriceAlerts.module.css";
 
 type Props = { productId: string; productName: string; price: number };
 
+/** Giá mục tiêu nhỏ hơn mức này (đơn vị đồng) là nhập nhầm, không có ý nghĩa với thiết bị điện tử. */
+export const MIN_TARGET_PRICE = 1_000;
+
 export function PriceAlertButton({ productId, productName, price }: Props) {
   const { message } = App.useApp();
   const [open, setOpen] = useState(false);
@@ -42,7 +45,7 @@ export function PriceAlertButton({ productId, productName, price }: Props) {
     setOpen(true);
   }
 
-  // Đóng hộp thoại (đặt xong, hoặc bấm Hủy/✕) thì xoá luôn giá đã nhập: state nằm ở nút nên không tự mất khi Modal
+  // Đóng hộp thoại (đặt xong, hoặc bấm Huỷ/✕) thì xoá luôn giá đã nhập: state nằm ở nút nên không tự mất khi Modal
   // huỷ nội dung. Nếu giữ lại, mở lần sau thấy giá cũ và gõ thêm bị nối vào ("150.000" + "140000").
   function close() {
     setOpen(false);
@@ -51,8 +54,12 @@ export function PriceAlertButton({ productId, productName, price }: Props) {
   }
 
   function submit() {
-    if (target === null) {
+    if (!target) {
       setError("Nhập giá mục tiêu");
+      return;
+    }
+    if (target < MIN_TARGET_PRICE) {
+      setError(`Giá mục tiêu tối thiểu ${formatVND(MIN_TARGET_PRICE)}`);
       return;
     }
     if (target >= price) {
@@ -86,7 +93,7 @@ export function PriceAlertButton({ productId, productName, price }: Props) {
         open={open}
         title="Cảnh báo giá"
         okText="Đặt cảnh báo"
-        cancelText="Hủy"
+        cancelText="Huỷ"
         confirmLoading={pending}
         onOk={submit}
         onCancel={close}
@@ -101,7 +108,6 @@ export function PriceAlertButton({ productId, productName, price }: Props) {
         <InputNumber<number>
           id="price-alert-target"
           className={styles.field}
-          min={1}
           step={100_000}
           value={target}
           onChange={(v) => {

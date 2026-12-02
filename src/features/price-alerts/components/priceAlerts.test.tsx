@@ -64,6 +64,22 @@ describe("PriceAlertButton", () => {
     expect(mockCreate).not.toHaveBeenCalled();
   });
 
+  it("nhập chữ (không phải số) thì coi như chưa nhập giá, không tự biến thành 1 ₫", async () => {
+    const { user, dialog } = await openDialog();
+    await user.type(within(dialog).getByRole("spinbutton", { name: "Giá mục tiêu (₫)" }), "abc");
+    await user.click(within(dialog).getByRole("button", { name: "Đặt cảnh báo" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Nhập giá mục tiêu");
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it("giá quá nhỏ (dưới 1.000 ₫) thì báo lỗi, không gọi server", async () => {
+    const { user, dialog } = await openDialog();
+    await user.type(within(dialog).getByRole("spinbutton", { name: "Giá mục tiêu (₫)" }), "5");
+    await user.click(within(dialog).getByRole("button", { name: "Đặt cảnh báo" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("tối thiểu 1.000 ₫");
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
   it("giá không thấp hơn giá hiện tại thì báo lỗi ngay ở client", async () => {
     const { user, dialog } = await openDialog();
     await user.type(within(dialog).getByRole("spinbutton", { name: "Giá mục tiêu (₫)" }), "15000000");
@@ -98,12 +114,12 @@ describe("PriceAlertButton", () => {
     expect(input).toHaveValue("12.000.000");
   });
 
-  it("bấm Hủy rồi mở lại thì ô giá và thông báo lỗi đều được xoá", async () => {
+  it("bấm Huỷ rồi mở lại thì ô giá và thông báo lỗi đều được xoá", async () => {
     const { user, dialog } = await openDialog();
     await user.type(within(dialog).getByRole("spinbutton", { name: "Giá mục tiêu (₫)" }), "15000000");
     await user.click(within(dialog).getByRole("button", { name: "Đặt cảnh báo" }));
     expect(await within(dialog).findByRole("alert")).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: "Hủy" }));
+    await user.click(within(dialog).getByRole("button", { name: "Huỷ" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cảnh báo giá" })).not.toBeInTheDocument());
 
     await user.click(screen.getByRole("button", { name: /Theo dõi giá/ }));

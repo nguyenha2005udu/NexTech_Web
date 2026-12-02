@@ -5,7 +5,7 @@ export const createPriceAlertSchema = z.object({
   targetPrice: z
     .number({ message: "Nhập giá mục tiêu" })
     .int("Giá phải là số nguyên")
-    .positive("Giá phải lớn hơn 0")
+    .min(1_000, "Giá mục tiêu tối thiểu 1.000 ₫")
     .max(1_000_000_000, "Giá quá lớn"),
 });
 

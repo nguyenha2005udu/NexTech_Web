@@ -45,15 +45,35 @@ describe("CartItemRow", () => {
     expect(screen.getByRole("button", { name: "Tăng số lượng" })).toBeDisabled();
   });
 
+  it("báo lý do khi số lượng chạm giới hạn mỗi đơn", () => {
+    renderRow({ quantity: 10, maxQuantity: 10 });
+    expect(screen.getByText("Mỗi đơn mua tối đa 10 sản phẩm này.")).toBeInTheDocument();
+  });
+
+  it("hàng sắp hết thì chỉ hiện 'Chỉ còn N', không hiện thông báo giới hạn mỗi đơn", () => {
+    renderRow({ quantity: 3, maxQuantity: 3 });
+    expect(screen.getByText("Chỉ còn 3 sản phẩm.")).toBeInTheDocument();
+    expect(screen.queryByText(/tối đa 10/)).not.toBeInTheDocument();
+  });
+
   it("bỏ chọn dòng khi bấm checkbox", async () => {
     const { user, store } = renderRow();
     await user.click(screen.getByRole("checkbox", { name: "Chọn ASUS Vivobook 15 để đặt hàng" }));
     expect(store.getState().cart.items[0]?.selected).toBe(false);
   });
 
-  it("xoá sản phẩm khỏi giỏ", async () => {
+  it("hỏi xác nhận rồi mới xoá sản phẩm khỏi giỏ", async () => {
     const { user, store } = renderRow();
     await user.click(screen.getByRole("button", { name: "Xóa ASUS Vivobook 15 khỏi giỏ" }));
+    expect(store.getState().cart.items).toHaveLength(1);
+    await user.click(await screen.findByRole("button", { name: /^Xóa$/ }));
     expect(store.getState().cart.items).toEqual([]);
+  });
+
+  it("giữ sản phẩm khi bấm Giữ lại ở hộp xác nhận xoá", async () => {
+    const { user, store } = renderRow();
+    await user.click(screen.getByRole("button", { name: "Xóa ASUS Vivobook 15 khỏi giỏ" }));
+    await user.click(await screen.findByRole("button", { name: "Giữ lại" }));
+    expect(store.getState().cart.items).toHaveLength(1);
   });
 });
