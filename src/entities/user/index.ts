@@ -11,3 +11,4 @@ export type {
 } from "./types";
 export { USER_ROLE_META, USER_STATUS_META, userRoleMeta, userStatusMeta } from "./status";
 export { USER_SEGMENTS, USER_SEGMENT_LABEL, isUserSegment, userSegmentLabel, type UserSegment } from "./segment";
+export { VN_MOBILE_REGEX, isVnMobile } from "./phone";
