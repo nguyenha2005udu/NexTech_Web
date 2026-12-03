@@ -15,7 +15,8 @@ const absolute = (path: string) => new URL(path, siteConfig.url).toString();
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [categories, products] = await orFallbackAtBuild(
-    () => Promise.all([categoryService.list(), productService.listPopular()]),
+    // listAll lấy hết các trang (backend tối đa 100 SP/trang) — listPopular chỉ 1 trang nên thiếu SP (R-5)
+    () => Promise.all([categoryService.list(), productService.listAll()]),
     [[], []],
   );
 
