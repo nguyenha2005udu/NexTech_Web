@@ -45,6 +45,11 @@ describe("CouponEditor — thêm", () => {
     expect(field("Mã")).toBeEnabled();
   });
 
+  it("mã mới mặc định chưa kích hoạt", () => {
+    renderWithAntd(<CouponEditor mode="create" initialValues={emptyCouponValues()} />);
+    expect(screen.getByRole("checkbox", { name: "Kích hoạt" })).not.toBeChecked();
+  });
+
   it("gõ mã chữ thường tự đổi IN HOA", async () => {
     const user = setupUser();
     renderWithAntd(<CouponEditor mode="create" initialValues={emptyCouponValues()} />);

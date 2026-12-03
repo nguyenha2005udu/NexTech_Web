@@ -89,7 +89,8 @@ export function emptyCouponValues(): CouponFormValues {
     category: "order",
     discountType: "percent",
     discountValue: null,
-    isActive: true,
+    // Mã mới để tạm dừng (M-3a): kiểm tra lại rồi mới bật, tránh khách dùng ngay mã nhập sai
+    isActive: false,
   };
 }
 
