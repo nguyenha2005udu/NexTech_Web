@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { ApiError, apiFetch } from "@/lib/api/http";
 import { getSessionUser, type SessionUser } from "@/lib/auth/session";
-import { hideCategory, saveCategory } from "./actions";
+import { deleteCategory, hideCategory, saveCategory, showCategory } from "./actions";
 
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
 jest.mock("next/navigation", () => ({
@@ -94,5 +94,40 @@ describe("hideCategory", () => {
   it("danh mục không tồn tại → trả thông báo backend", async () => {
     mockFetch.mockRejectedValueOnce(new ApiError(404, "Không tìm thấy danh mục"));
     await expect(hideCategory(ID)).resolves.toEqual({ ok: false, message: "Không tìm thấy danh mục" });
+  });
+});
+
+describe("showCategory", () => {
+  it("PATCH chỉ đổi isActive=true rồi revalidate", async () => {
+    mockFetch.mockResolvedValueOnce({});
+    await expect(showCategory(ID)).resolves.toEqual({ ok: true });
+    expect(mockFetch).toHaveBeenCalledWith(`/api/admin/categories/${ID}`, { method: "PATCH", body: { isActive: true } });
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/categories");
+  });
+
+  it("người dùng thường bị chuyển sang /403, không gọi API", async () => {
+    mockSession.mockResolvedValue(user("user"));
+    await expect(showCategory(ID)).rejects.toThrow("REDIRECT:/403");
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleteCategory", () => {
+  it("gọi DELETE /:id/hard (xoá vĩnh viễn) rồi revalidate", async () => {
+    mockFetch.mockResolvedValueOnce({ message: "Đã xoá danh mục thành công" });
+    await expect(deleteCategory(ID)).resolves.toEqual({ ok: true });
+    expect(mockFetch).toHaveBeenCalledWith(`/api/admin/categories/${ID}/hard`, { method: "DELETE" });
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/categories");
+  });
+
+  it("id sai định dạng bị từ chối, không gọi API", async () => {
+    await expect(deleteCategory("../x")).resolves.toEqual({ ok: false, message: "Mã danh mục không hợp lệ" });
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("lỗi backend → trả thông báo, không revalidate", async () => {
+    mockFetch.mockRejectedValueOnce(new ApiError(404, "Không tìm thấy danh mục"));
+    await expect(deleteCategory(ID)).resolves.toEqual({ ok: false, message: "Không tìm thấy danh mục" });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

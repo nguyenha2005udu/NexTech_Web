@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import type { AdminCategory } from "@/entities/category";
 import { renderWithAntd, setupUser } from "@/lib/test-utils";
-import { hideCategory } from "../actions";
+import { deleteCategory, hideCategory, showCategory } from "../actions";
 import { CategoryTable } from "./CategoryTable";
 import { CategoryToolbar } from "./CategoryToolbar";
 
@@ -12,9 +12,11 @@ jest.mock("next/navigation", () => ({
   usePathname: () => "/admin/categories",
   useSearchParams: () => new URLSearchParams(search),
 }));
-jest.mock("../actions", () => ({ hideCategory: jest.fn(), saveCategory: jest.fn() }));
+jest.mock("../actions", () => ({ hideCategory: jest.fn(), showCategory: jest.fn(), deleteCategory: jest.fn(), saveCategory: jest.fn() }));
 
 const mockHide = jest.mocked(hideCategory);
+const mockShow = jest.mocked(showCategory);
+const mockDelete = jest.mocked(deleteCategory);
 
 let seq = 0;
 function makeCategory(override: Partial<AdminCategory> = {}): AdminCategory {
@@ -63,7 +65,7 @@ describe("CategoryTable", () => {
     expect(within(screen.getByRole("row", { name: /Phụ kiện/ })).getByText("—")).toBeInTheDocument();
   });
 
-  it("danh mục đang hiển thị có nút Ẩn; danh mục đã ẩn chỉ có Sửa", () => {
+  it("danh mục đang hiển thị có nút Ẩn; danh mục đã ẩn có Sửa, Hiện, Xoá", () => {
     renderWithAntd(
       <CategoryTable
         items={[makeCategory({ name: "Laptop" }), makeCategory({ name: "Máy ảnh", isActive: false })]}
@@ -75,8 +77,38 @@ describe("CategoryTable", () => {
     const shown = screen.getByRole("row", { name: /Laptop/ });
     const hidden = screen.getByRole("row", { name: /Máy ảnh/ });
     expect(within(shown).getByRole("button", { name: "Ẩn" })).toBeInTheDocument();
+    expect(within(shown).queryByRole("button", { name: "Hiện" })).not.toBeInTheDocument();
+    expect(within(shown).queryByRole("button", { name: "Xoá" })).not.toBeInTheDocument();
     expect(within(hidden).queryByRole("button", { name: "Ẩn" })).not.toBeInTheDocument();
     expect(within(hidden).getByRole("button", { name: "Sửa" })).toBeInTheDocument();
+    expect(within(hidden).getByRole("button", { name: "Hiện" })).toBeInTheDocument();
+    expect(within(hidden).getByRole("button", { name: "Xoá" })).toBeInTheDocument();
+  });
+
+  it("bấm Hiện thì gọi showCategory và báo thành công", async () => {
+    const user = setupUser();
+    mockShow.mockResolvedValueOnce({ ok: true });
+    const category = makeCategory({ name: "Máy ảnh", isActive: false });
+    renderWithAntd(<CategoryTable items={[category]} total={1} page={1} pageSize={20} />);
+    await user.click(screen.getByRole("button", { name: "Hiện" }));
+    await waitFor(() => expect(mockShow).toHaveBeenCalledWith(category.id));
+    expect(await screen.findByText("Đã hiện lại danh mục")).toBeInTheDocument();
+  });
+
+  it("bấm Xoá hỏi xác nhận (không hoàn tác được), đồng ý mới gọi deleteCategory", async () => {
+    const user = setupUser();
+    mockDelete.mockResolvedValueOnce({ ok: true });
+    const category = makeCategory({ name: "Máy ảnh", isActive: false });
+    renderWithAntd(<CategoryTable items={[category]} total={1} page={1} pageSize={20} />);
+
+    await user.click(screen.getByRole("button", { name: "Xoá" }));
+    expect(await screen.findByText("Xoá vĩnh viễn danh mục “Máy ảnh”?")).toBeInTheDocument();
+    expect(mockDelete).not.toHaveBeenCalled();
+
+    const dialog = screen.getByText(/Không thể hoàn tác/).closest(".ant-popover") as HTMLElement;
+    await user.click(within(dialog).getByRole("button", { name: "Xoá" }));
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith(category.id));
+    expect(await screen.findByText("Đã xoá danh mục")).toBeInTheDocument();
   });
 
   it("bấm Sửa mở modal sửa qua URL", async () => {
