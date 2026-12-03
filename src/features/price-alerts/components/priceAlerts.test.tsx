@@ -80,6 +80,14 @@ describe("PriceAlertButton", () => {
     expect(mockCreate).not.toHaveBeenCalled();
   });
 
+  it("số âm thì báo lỗi, không bị bỏ dấu trừ thành giá dương hợp lệ", async () => {
+    const { user, dialog } = await openDialog();
+    await user.type(within(dialog).getByRole("spinbutton", { name: "Giá mục tiêu (₫)" }), "-5000000");
+    await user.click(within(dialog).getByRole("button", { name: "Đặt cảnh báo" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("tối thiểu 1.000 ₫");
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
   it("giá không thấp hơn giá hiện tại thì báo lỗi ngay ở client", async () => {
     const { user, dialog } = await openDialog();
     await user.type(within(dialog).getByRole("spinbutton", { name: "Giá mục tiêu (₫)" }), "15000000");
