@@ -8,6 +8,7 @@ import { requestOtp, verifyOtp } from "../actions";
 import { useAuthAction } from "../hooks/useAuthAction";
 import { otpSchema, type OtpPurpose } from "../schemas";
 import { OtpInput } from "./fields";
+import { FormErrorAlert } from "./FormErrorAlert";
 import styles from "./auth.module.css";
 
 const RESEND_SECONDS = 60;
@@ -55,6 +56,7 @@ export function OtpStepForm({ email, purpose, onChangeEmail, onVerified }: Props
       >
         <OtpInput autoFocus />
       </Form.Item>
+      <FormErrorAlert />
       <div className={styles.inlineLinks}>
         <button type="button" className={styles.linkButton} onClick={onChangeEmail}>
           Đổi email

@@ -13,6 +13,7 @@ import { useAuthAction } from "../hooks/useAuthAction";
 import { fullNameSchema } from "../schemas";
 import { AuthHeading } from "./AuthHeading";
 import { EmailStepForm } from "./EmailStepForm";
+import { FormErrorAlert } from "./FormErrorAlert";
 import { NewPasswordFields } from "./NewPasswordFields";
 import { OtpStepForm } from "./OtpStepForm";
 import { SocialLogin } from "./SocialLogin";
@@ -95,6 +96,7 @@ function ProfileStepForm({ email }: { email: string }) {
         <Input size="large" placeholder="Minh Anh" autoComplete="name" prefix={<UserFieldIcon />} autoFocus />
       </Form.Item>
       <NewPasswordFields />
+      <FormErrorAlert />
       <Button type="primary" htmlType="submit" block loading={pending} className={styles.submit}>
         Tạo tài khoản
       </Button>

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { USER_SEGMENTS } from "@/entities/user";
+import { USER_SEGMENTS, isVnMobile } from "@/entities/user";
 
 // FDD 1.2.1 — schema dùng chung cho form (client) và Server Action (server).
 // Giới hạn khớp UpdateMeDto / UpdateProfileDto của identity-service (profile.dto.ts).
@@ -10,12 +10,11 @@ export const fullNameSchema = z
   .min(2, "Họ và tên cần ít nhất 2 ký tự")
   .max(150, "Họ và tên tối đa 150 ký tự");
 
-/** Số Việt Nam: bắt đầu bằng 0 hoặc +84, tổng 10–11 chữ số (cho phép khoảng trắng khi gõ). Để trống = xoá số. */
-export const PHONE_REGEX = /^(0|\+84)\d{9,10}$/;
+/** Số di động Việt Nam như backend (cho phép khoảng trắng khi gõ). Để trống = xoá số. */
 export const phoneSchema = z
   .string()
   .trim()
-  .refine((v) => v === "" || PHONE_REGEX.test(v.replace(/\s+/g, "")), "Số điện thoại không hợp lệ");
+  .refine((v) => v === "" || isVnMobile(v), "Số điện thoại không hợp lệ");
 
 /** Nhóm khách hàng: chỉ nhận 1 trong 3 mã (backend nhận chuỗi bất kỳ nên FE tự chặn). */
 export const userSegmentSchema = z.enum(USER_SEGMENTS, { error: "Vui lòng chọn một nhóm" });

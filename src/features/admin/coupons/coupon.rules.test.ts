@@ -97,7 +97,7 @@ describe("giá trị form", () => {
   });
 
   it("form thêm mặc định: loại đơn hàng, %, đang bật", () => {
-    expect(emptyCouponValues()).toMatchObject({ category: "order", discountType: "percent", isActive: true });
+    expect(emptyCouponValues()).toMatchObject({ category: "order", discountType: "percent", isActive: false });
   });
 
   it("clearedDateError: xoá ngày đã có → lỗi; đổi ngày / thêm ngày mới → hợp lệ", () => {

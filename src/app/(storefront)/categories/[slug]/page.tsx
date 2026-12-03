@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { routes } from "@/config/routes";
+import { siteConfig } from "@/config/site";
 import { categoryService } from "@/entities/category/service";
 import { SEARCH_PAGE_SIZE, getFilterFacets } from "@/entities/product";
 import { productService } from "@/entities/product/service";
@@ -26,11 +27,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = await categoryService.getBySlug(slug);
   if (!category) return {};
   const title = category.title ?? category.name;
+  // Backend chưa có mô tả danh mục: thiếu thì tự ghép từ tên để trang không mất meta description (R-4)
+  const description =
+    category.description ?? `${category.name} chính hãng tại ${siteConfig.name}: xem giá, so sánh thông số và đặt mua online.`;
   return {
     title,
-    description: category.description,
+    description,
     alternates: { canonical: routes.category(slug) },
-    openGraph: { title, description: category.description, url: routes.category(slug) },
+    openGraph: { title, description, url: routes.category(slug) },
   };
 }
 
