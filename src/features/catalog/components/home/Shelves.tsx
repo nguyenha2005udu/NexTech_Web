@@ -127,17 +127,19 @@ export function BudgetSection({ groups }: { groups: BudgetGroup[] }) {
 /** Banner ngang + nút tròn chọn danh mục + thẻ ngang. */
 export function AddOnSection({ shelves }: { shelves: HomeShelf[] }) {
   if (shelves.length === 0) return null;
+  // Banner chỉ nêu tên và bày ảnh vài danh mục đầu: bày hết thì hàng ảnh đẩy tiêu đề ra ngoài màn hình
+  const highlights = shelves.slice(0, 3);
   return (
     <section id="do-di-kem" className={styles.addOn} aria-labelledby="add-on-title">
       <div className={styles.addOnBanner}>
         <div className={styles.addOnArt} aria-hidden="true">
-          {shelves.flatMap((s) => s.products.slice(0, 1)).map((p) =>
+          {highlights.flatMap((s) => s.products.slice(0, 1)).map((p) =>
             p.images[0] ? <Image key={p.id} src={p.images[0].src} alt="" width={150} height={150} /> : null,
           )}
         </div>
         <h2 id="add-on-title">
           Có máy rồi, sắm thêm gì?
-          <span>{`${shelves.slice(0, 3).map((s) => s.category.name).join(", ")} đủ cả`}</span>
+          <span>{`${highlights.map((s) => s.category.name).join(", ")} đủ cả`}</span>
         </h2>
       </div>
       <ShelfTabs
