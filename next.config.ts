@@ -4,6 +4,9 @@ import { REMOTE_IMAGE_HOSTS } from "./src/config/images";
 const apiBaseUrl = process.env.API_BASE_URL;
 
 const nextConfig: NextConfig = {
+  // [DEPLOY] Đóng gói server tối giản cho Docker (Dockerfile chạy .next/standalone/server.js).
+  // Không ảnh hưởng `npm run dev`.
+  output: "standalone",
   devIndicators: false,
   // Ảnh sản phẩm do backend lưu trên Cloudinary (next/image cần khai báo host ngoài). Danh sách ở src/config/images.ts.
   images: { remotePatterns: REMOTE_IMAGE_HOSTS.map((hostname) => ({ protocol: "https", hostname })) },
