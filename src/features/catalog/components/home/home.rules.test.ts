@@ -1,6 +1,6 @@
 import { makeProduct } from "@/lib/test-utils";
 import type { Product } from "@/entities/product";
-import { copyFor, groupByBudget, lowestPrice, pickShelves, topBrands, type HomeShelf } from "./home.rules";
+import { copyFor, groupByBudget, lowestPrice, pickParts, pickShelves, topBrands, type HomeShelf } from "./home.rules";
 
 const withImage = (override: Partial<Product> = {}) =>
   makeProduct({ images: [{ src: "/images/products/monitor.svg", alt: "" }], ...override });
@@ -20,6 +20,16 @@ describe("pickShelves", () => {
 
   it("không tính sản phẩm chưa có ảnh", () => {
     expect(pickShelves([shelf("Tai nghe", [...many(4), makeProduct({ images: [] })])])).toEqual([]);
+  });
+});
+
+describe("pickParts", () => {
+  it("lấy kệ linh kiện dù chỉ có một món", () => {
+    expect(pickParts([shelf("Laptop", many(8)), shelf("Linh kiện", many(1))])?.category.name).toBe("Linh kiện");
+  });
+
+  it("linh kiện chưa có món nào có ảnh thì không có kệ", () => {
+    expect(pickParts([shelf("Laptop", many(8)), shelf("Linh kiện", [makeProduct({ images: [] })])])).toBeUndefined();
   });
 });
 

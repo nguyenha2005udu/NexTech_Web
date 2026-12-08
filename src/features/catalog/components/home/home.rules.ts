@@ -16,6 +16,11 @@ export function pickShelves(shelves: readonly HomeShelf[], minProducts = 5): Hom
     .sort((a, b) => b.products.length - a.products.length);
 }
 
+/** Kệ linh kiện: có riêng một khối nên chỉ cần một món có ảnh là bày. */
+export function pickParts(shelves: readonly HomeShelf[]): HomeShelf | undefined {
+  return pickShelves(shelves, 1).find((s) => /linh kiện/i.test(s.category.name));
+}
+
 export function lowestPrice(products: readonly Product[]): number | null {
   return products.length > 0 ? Math.min(...products.map((p) => p.price)) : null;
 }
