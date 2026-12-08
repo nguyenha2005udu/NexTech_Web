@@ -7,6 +7,7 @@
 // gateway refresh hộ (gộp các request đồng thời), rồi ghi cookie mới lên cả request lẫn response.
 import { NextResponse, type NextRequest } from "next/server";
 import { routes } from "@/config/routes";
+import { clientIpHeaders } from "@/lib/api/client-ip";
 import { type ParsedCookie, sessionCookiesFrom } from "@/lib/api/set-cookie";
 
 const PROTECTED = ["/account", "/checkout", "/admin", "/assistant/"]; // `/assistant` gốc công khai cho khách
@@ -36,7 +37,7 @@ async function readSession(req: NextRequest): Promise<Session> {
 
   try {
     const res = await fetch(new URL("/api/auth/me", process.env.API_BASE_URL), {
-      headers: { Cookie: `refresh_token=${refresh}`, Accept: "application/json" },
+      headers: { Cookie: `refresh_token=${refresh}`, Accept: "application/json", ...clientIpHeaders(req.headers) },
       cache: "no-store",
     });
     const cookies = sessionCookiesFrom(res.headers);

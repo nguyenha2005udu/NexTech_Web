@@ -1,5 +1,6 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { clientIpHeaders } from "./client-ip";
 import { FORWARDED_COOKIES, forwardedCookiesFrom } from "./set-cookie";
 
 // Gọi backend qua API Gateway từ phía server (Server Component, Server Action, Route Handler).
@@ -120,6 +121,7 @@ async function send<T>(
     const value = store.get(name)?.value;
     return value ? [`${name}=${value}`] : [];
   }).join("; ");
+  const ipHeaders = clientIpHeaders(await headers());
 
   let res: Response;
   try {
@@ -130,6 +132,7 @@ async function send<T>(
         ...extraHeaders,
         ...(contentType && { "Content-Type": contentType }),
         ...(cookieHeader && { Cookie: cookieHeader }),
+        ...ipHeaders,
       },
       body: payload,
       cache: "no-store",

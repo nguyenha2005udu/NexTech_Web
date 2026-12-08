@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel
+.git
+.github
+.claude
+docs
+Dockerfile
+.dockerignore
+npm-debug.log*
