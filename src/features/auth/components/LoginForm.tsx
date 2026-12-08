@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Form } from "antd";
 import { routes } from "@/config/routes";
-import { zodRule } from "@/lib/zod-rule";
+import { zodRulesEmptyOnSubmit } from "@/lib/zod-rule";
 import { loginWithEmail } from "../actions";
 import { safeCallbackUrl } from "../callback-url";
 import { useAuthAction } from "../hooks/useAuthAction";
@@ -30,10 +30,10 @@ export function LoginForm() {
           router.refresh();
         })}
     >
-      <Form.Item name="email" label="Email" rules={[zodRule(emailSchema)]} validateTrigger="onBlur">
+      <Form.Item name="email" label="Email" rules={zodRulesEmptyOnSubmit(emailSchema, "Vui lòng nhập email")} validateTrigger="onBlur">
         <EmailInput autoFocus />
       </Form.Item>
-      <Form.Item name="password" label="Mật khẩu" rules={[zodRule(loginPasswordSchema)]} validateTrigger="onBlur">
+      <Form.Item name="password" label="Mật khẩu" rules={zodRulesEmptyOnSubmit(loginPasswordSchema, "Vui lòng nhập mật khẩu")} validateTrigger="onBlur">
         <PasswordInput autoComplete="current-password" />
       </Form.Item>
       <Link href={routes.forgotPassword} className={`${styles.link} ${styles.forgot}`}>

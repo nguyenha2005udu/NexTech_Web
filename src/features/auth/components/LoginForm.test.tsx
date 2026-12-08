@@ -58,3 +58,32 @@ describe("LoginForm — chuyển trang sau khi đăng nhập", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 });
+
+describe("LoginForm — báo lỗi ô trống", () => {
+  it("ô email trống bị rời đi (Tab/chạm nút Google) thì không hiện lỗi", async () => {
+    const user = setupUser();
+    renderWithAntd(<LoginForm />);
+    expect(screen.getByPlaceholderText("email@example.com")).toHaveFocus();
+    await user.tab();
+    await user.tab();
+    expect(screen.queryByText("Vui lòng nhập email")).not.toBeInTheDocument();
+    expect(screen.queryByText("Vui lòng nhập mật khẩu")).not.toBeInTheDocument();
+  });
+
+  it("bấm Đăng nhập khi còn trống thì mới báo, mỗi ô một lỗi", async () => {
+    const user = setupUser();
+    renderWithAntd(<LoginForm />);
+    await user.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    expect(await screen.findAllByText("Vui lòng nhập email")).toHaveLength(1);
+    expect(screen.getAllByText("Vui lòng nhập mật khẩu")).toHaveLength(1);
+    expect(mockLogin).not.toHaveBeenCalled();
+  });
+
+  it("đã gõ email sai định dạng thì vẫn báo ngay khi rời ô", async () => {
+    const user = setupUser();
+    renderWithAntd(<LoginForm />);
+    await user.type(screen.getByPlaceholderText("email@example.com"), "abc");
+    await user.tab();
+    expect(await screen.findByText("Email không hợp lệ")).toBeInTheDocument();
+  });
+});
