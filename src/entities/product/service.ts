@@ -151,6 +151,22 @@ export const productService = {
     return (await list({ sort: "rating_desc", limit: 8 })).items;
   },
 
+  /**
+   * Sản phẩm đánh giá cao của nhiều thẻ. Backend lọc mỗi lần MỘT thẻ: gọi từng thẻ rồi lấy xen kẽ (thẻ 1, thẻ 2, …)
+   * để không thẻ nào chiếm hết chỗ; sản phẩm có nhiều thẻ chỉ hiện một lần.
+   */
+  async listByTags(tags: readonly string[], limit: number): Promise<Product[]> {
+    const lists = await Promise.all(tags.map(async (tag) => (await list({ tag, sort: "rating_desc", limit })).items));
+    const mixed = new Map<string, Product>();
+    for (let i = 0; i < limit; i++) {
+      for (const items of lists) {
+        const product = items[i];
+        if (product && mixed.size < limit) mixed.set(product.id, product);
+      }
+    }
+    return [...mixed.values()];
+  },
+
   async listPopular(): Promise<Product[]> {
     return (await list({})).items;
   },

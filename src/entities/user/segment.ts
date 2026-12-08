@@ -10,6 +10,13 @@ export const USER_SEGMENT_LABEL: Record<UserSegment, string> = {
   general: "Người tiêu dùng phổ thông",
 };
 
+/** Thẻ sản phẩm (tag ở catalog) hợp với từng nhóm, thẻ quan trọng đứng trước. Dùng cho mục gợi ý ở trang chủ. */
+export const USER_SEGMENT_TAGS: Record<UserSegment, readonly string[]> = {
+  freshman: ["sinh viên", "học tập", "giá rẻ"],
+  senior_hardware: ["hiệu năng", "rtx", "đồ họa"],
+  general: ["giá tốt", "giải trí", "phổ thông"],
+};
+
 export function isUserSegment(value: unknown): value is UserSegment {
   return typeof value === "string" && (USER_SEGMENTS as readonly string[]).includes(value);
 }

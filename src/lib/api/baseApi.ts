@@ -12,6 +12,6 @@ export const baseApi = createApi({
     // Lấy fetch lúc gọi thay vì lúc tạo: môi trường test (jsdom) không có fetch toàn cục khi import.
     fetchFn: (input, init) => fetch(input, init),
   }),
-  tagTypes: ["Notification", "PriceAlert", "Cart"],
+  tagTypes: ["Notification", "PriceAlert", "Cart", "Segment"],
   endpoints: () => ({}),
 });

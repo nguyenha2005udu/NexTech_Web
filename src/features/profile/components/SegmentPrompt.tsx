@@ -7,7 +7,9 @@
 // Nằm ở layout công khai nên hỏi phiên sau khi trang tải, không đọc cookie khi render (giữ SSG/ISR).
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { USER_SEGMENTS, USER_SEGMENT_LABEL, type UserSegment } from "@/entities/user";
+import { baseApi } from "@/lib/api/baseApi";
 import { fetchSession } from "@/lib/auth/session-client";
+import { useAppDispatch } from "@/lib/hooks";
 import { saveUserSegment } from "../actions";
 import styles from "./SegmentPrompt.module.css";
 
@@ -37,6 +39,7 @@ async function getJson<T>(url: string, signal: AbortSignal): Promise<T | null> {
 }
 
 export function SegmentPrompt() {
+  const dispatch = useAppDispatch();
   const [userId, setUserId] = useState<string | null>(null);
   const [choice, setChoice] = useState<UserSegment | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -78,8 +81,13 @@ export function SegmentPrompt() {
     setError(null);
     startTransition(async () => {
       const result = await saveUserSegment(choice);
-      if (result.ok) close();
-      else setError(result.message);
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      close();
+      // Trang chủ đang mở thì hiện luôn sản phẩm của nhóm vừa chọn
+      dispatch(baseApi.util.invalidateTags(["Segment"]));
     });
   }
 

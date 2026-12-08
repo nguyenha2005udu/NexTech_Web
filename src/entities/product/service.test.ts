@@ -45,6 +45,19 @@ describe("productService", () => {
     expect((await productService.listPopular())[0]?.images).toEqual([]);
   });
 
+  it("listByTags lấy xen kẽ từng thẻ, bỏ sản phẩm trùng, không quá giới hạn", async () => {
+    const byTag: Record<string, string[]> = { "sinh viên": ["a", "b", "c"], "học tập": ["b", "d", "e"] };
+    fetchMock.mockImplementation((path: string) => {
+      const tag = new URL(path, "http://x").searchParams.get("tag") ?? "";
+      const items = (byTag[tag] ?? []).map((id) => rawItem({ id }));
+      return Promise.resolve({ items, total: items.length, page: 1 });
+    });
+    const products = await productService.listByTags(["sinh viên", "học tập"], 4);
+    expect(products.map((p) => p.id)).toEqual(["a", "b", "d", "c"]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("sort=rating_desc");
+  });
+
   it("search gửi tham số tìm kiếm, giá, sắp xếp lên backend", async () => {
     fetchMock.mockResolvedValue({ items: [], total: 0, page: 1 });
     await productService.search({ ...baseFilters, q: "tai", min: 100, max: 900, sort: "price-asc", brands: ["NexTech"] });
