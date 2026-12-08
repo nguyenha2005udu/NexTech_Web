@@ -35,7 +35,12 @@ const coupon = (override: Partial<Coupon>): Coupon => ({
   is_active: true,
   ...override,
 });
-const coupons = [coupon({}), coupon({ code: "BIG", description: "Cho đơn từ 50 triệu", min_order_value: 50_000_000 })];
+const coupons = [
+  coupon({}),
+  coupon({ code: "BIG", description: "Cho đơn từ 50 triệu", min_order_value: 50_000_000 }),
+  // 2099-12-31T16:59Z = 31/12/2099 23:59 giờ Việt Nam
+  coupon({ code: "FREESHIP", category: "free_shipping", min_order_value: null, valid_until: "2099-12-31T16:59:00.000Z" }),
+];
 
 const asus = makeCartItem({ productId: "p-asus", name: "ASUS Vivobook 15", price: 14_990_000 });
 const unselected = makeCartItem({ productId: "p-lenovo", name: "Lenovo IdeaPad Slim 5", selected: false });
@@ -128,6 +133,26 @@ describe("CheckoutView — hộp thoại", () => {
     await user.click(within(dialog).getByRole("button", { name: "Xác nhận" }));
     expect(await screen.findByText("Đã áp dụng giảm 200.000 ₫")).toBeInTheDocument();
     expect(summary().getByText("14.790.000 ₫")).toBeInTheDocument();
+  });
+
+  it("hộp chọn mã hiện ngày giờ hết hạn, mã không có hạn thì ghi rõ", async () => {
+    const { user } = renderCheckout();
+    await user.click(screen.getByRole("button", { name: "Chọn mã" }));
+    const dialog = await screen.findByRole("dialog", { name: "Chọn mã giảm giá" });
+    expect(within(dialog).getByRole("radio", { name: /FREESHIP.*HSD: 31\/12\/2099 23:59/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("radio", { name: /NEX200.*Không giới hạn thời gian/ })).toBeInTheDocument();
+  });
+
+  it("mã đã áp dụng hiện kèm ngày giờ hết hạn", async () => {
+    const { user } = renderCheckout();
+    await user.click(screen.getByRole("button", { name: "Chọn mã" }));
+    const dialog = await screen.findByRole("dialog", { name: "Chọn mã giảm giá" });
+    await user.click(within(dialog).getByRole("radio", { name: /NEX200/ }));
+    await user.click(within(dialog).getByRole("radio", { name: /FREESHIP/ }));
+    await user.click(within(dialog).getByRole("button", { name: "Xác nhận" }));
+    const expiry = within(await screen.findByRole("list", { name: "Hạn dùng mã đã áp dụng" }));
+    expect(expiry.getByText(/HSD: 31\/12\/2099 23:59/)).toBeInTheDocument();
+    expect(expiry.getByText(/Không giới hạn thời gian/)).toBeInTheDocument();
   });
 
   it("mã chưa đủ điều kiện bị khoá và hiện lý do", async () => {

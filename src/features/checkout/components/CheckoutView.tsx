@@ -18,6 +18,7 @@ import { formatVND } from "@/lib/format";
 import { baseApi } from "@/lib/api/baseApi";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { placeOrder } from "../actions";
+import { couponExpiryLabel } from "../coupon-expiry";
 import { priceOrder } from "../pricing";
 import type { CheckoutLine } from "../types";
 import { AddressPicker } from "./AddressPicker";
@@ -156,14 +157,23 @@ export function CheckoutView({ addresses, coupons, buyNow }: Props) {
             <Button onClick={() => setPicker("coupon")}>{appliedCoupons.length ? "Đổi mã" : "Chọn mã"}</Button>
           </div>
           {appliedCoupons.length && !pricing.couponError ? (
-            <p className={styles.couponRow}>
-              {appliedCoupons.map((c) => (
-                <span key={c.code} className={styles.couponTag}>
-                  {c.code}
-                </span>
-              ))}
-              <span className={styles.muted}>Đã áp dụng giảm {formatVND(pricing.discount)}</span>
-            </p>
+            <>
+              <p className={styles.couponRow}>
+                {appliedCoupons.map((c) => (
+                  <span key={c.code} className={styles.couponTag}>
+                    {c.code}
+                  </span>
+                ))}
+                <span className={styles.muted}>Đã áp dụng giảm {formatVND(pricing.discount)}</span>
+              </p>
+              <ul className={styles.couponExpiry} aria-label="Hạn dùng mã đã áp dụng">
+                {appliedCoupons.map((c) => (
+                  <li key={c.code}>
+                    <span className={styles.strong}>{c.code}</span> · {couponExpiryLabel(c)}
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : appliedCoupons.length ? (
             <p className={styles.error} role="alert">
               {pricing.couponError}
