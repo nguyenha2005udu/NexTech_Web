@@ -186,6 +186,20 @@ describe("HomeView", () => {
     const addOn = screen.getByRole("region", { name: /sắm thêm gì/ });
     expect(within(addOn).queryByRole("tab", { name: "Linh kiện" })).not.toBeInTheDocument();
   });
+
+  it("nhiều danh mục: banner đồ mua thêm chỉ bày ảnh của 3 danh mục có tên trên banner, tab vẫn đủ", () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      category: { id: `m-${i}`, slug: `m-${i}`, name: `Nhóm ${i}`, icon: "device" as const },
+      products: stock(`Món ${i}`, 5, 1_000_000),
+    }));
+    renderWithProviders(<HomeView categories={[]} featured={[]} shelves={many} />);
+    const addOn = screen.getByRole("region", { name: /sắm thêm gì/ });
+    const banner = within(addOn).getByRole("heading", { level: 2 }).parentElement as HTMLElement;
+    expect(banner).toHaveTextContent("Nhóm 2, Nhóm 3, Nhóm 4 đủ cả");
+    // Ảnh trang trí (alt rỗng, aria-hidden) nên phải hỏi cả phần tử ẩn
+    expect(within(banner).getAllByRole("presentation", { hidden: true })).toHaveLength(3);
+    expect(within(addOn).getAllByRole("tab")).toHaveLength(10);
+  });
 });
 
 describe("ListingView", () => {
