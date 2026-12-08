@@ -1,4 +1,6 @@
 :root {
+  --font-heading: var(--font-body);
+
   --c-ink: #1a1a2e;
   --c-ink-muted: #4b5565;
   --c-primary: #c2410c;
