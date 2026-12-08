@@ -1,259 +1,74 @@
-/* ===== Hero (01.01) — nền tia sáng + trống đồng xuất từ Figma ===== */
-.hero {
-  position: relative;
-  overflow: hidden;
-  min-height: 525px;
-  padding: 55px 24px 110px;
-  background: #171b31 url("/images/home/hero-bg.svg") center / cover no-repeat;
-}
-
-/* Ba lớp họa tiết quay chậm như AI-SHOPPING-ASSISTANT: vành đồng tâm, tia sáng (ngược chiều), trống đồng */
-.heroRings,
-.heroRays,
-.heroDrum {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  pointer-events: none;
-}
-
-.heroRings {
-  width: 1000px;
-  height: 1000px;
-  background: repeating-radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 50px);
-  mask-image: radial-gradient(circle at center, #000 0%, transparent 65%);
-  animation: heroSpin 80s linear infinite;
-}
-
-.heroRays {
-  width: 1200px;
-  height: 1200px;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.07) 0deg 1deg, transparent 1deg 8deg);
-  mask-image: radial-gradient(circle at center, transparent 20%, #000 38%, transparent 65%);
-  animation: heroSpin 100s linear infinite reverse;
-}
-
-.heroDrum {
-  width: 518px;
-  height: 518px;
-  background: url("/images/home/hero-drum.svg") center / contain no-repeat;
-  opacity: 0.33;
-  filter: drop-shadow(0 0 20px rgba(242, 109, 33, 0.28));
-  animation: heroSpin 60s linear infinite;
-}
-
-@keyframes heroSpin {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heroRings,
-  .heroRays,
-  .heroDrum {
-    animation: none;
-  }
-}
-
-.heroContent {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  max-width: 638px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.heroBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 13px;
-  border: 1px solid #92523e;
-  border-radius: 999px;
-  background: rgba(115, 63, 53, 0.67);
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 18px;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  color: #ffb082;
-}
-
-.heroTitle {
-  font-size: 57px;
-  font-weight: 800;
-  line-height: 62px;
-  letter-spacing: -2px;
-  color: #fff;
-}
-
-.heroAccent {
-  color: var(--c-accent-text);
-}
-
-.heroLead {
-  max-width: 590px;
-  font-size: 16px;
-  line-height: 26px;
-  color: #eef0f6;
-}
-
-.heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  padding-top: 8px;
-}
-
-.heroPrimary,
-.heroSecondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  height: 50px;
-  padding: 0 25px;
-  border-radius: 999px;
-  font-family: var(--font-heading), sans-serif;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 23px;
-  color: #fff;
-  transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease;
-}
-
-.heroPrimary {
-  border: 1px solid #a43c18;
-  background: linear-gradient(180deg, #c2410c 0%, #8c3315 100%);
-  box-shadow: 0 8px 20px rgba(178, 68, 34, 0.2);
-}
-
-.heroPrimary:hover {
-  color: #fff;
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-
-.heroSecondary {
-  border: 1px solid rgba(165, 169, 187, 0.4);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.heroSecondary:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.heroStats {
-  display: flex;
-  gap: 12px;
-  margin: 0;
-  padding-top: 18px;
-}
-
-.heroStat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 112px;
-  height: 82px;
-  border: 1px solid rgba(123, 131, 155, 0.5);
-  border-radius: 13px;
-  background: #333b55;
-}
-
-.heroStatValue {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin: 0;
-  font-family: var(--font-heading), sans-serif;
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 30px;
-  color: #fff;
-}
-
-.heroStatLabel {
-  margin: 0;
-  font-size: 12px;
-  line-height: 18px;
-  color: #f0f0f5;
-}
-
-/* ===== Nội dung dưới hero ===== */
+/* ===== Trang chủ dưới màn mở đầu: các khối bo góc xếp cách nhau 20px trên nền xám ===== */
 .container {
-  max-width: var(--container-narrow);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: var(--container);
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 20px 16px 48px;
   box-sizing: content-box;
 }
 
+/* Header dính đầu trang: nhảy tới mục không bị che tiêu đề */
+.container > section {
+  min-width: 0;
+  scroll-margin-top: 84px;
+}
+
 .commitments {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: -46px;
+  gap: 24px 12px;
+  padding: 24px 0 0;
 }
 
 .commitment {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 15px 18px;
-  border: 1px solid var(--c-border);
-  border-radius: 13px;
-  background: var(--c-surface);
-  box-shadow: var(--shadow-card);
+  gap: 12px;
+  text-align: center;
 }
 
 .commitmentIcon {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  background: var(--c-primary-soft);
-  color: var(--c-primary-text);
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  background: var(--c-surface);
+  color: var(--c-price);
 }
 
 .commitmentTitle {
-  font-family: var(--font-heading), sans-serif;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 23px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
 }
 
 .commitmentDesc {
-  padding-top: 2px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
-  color: var(--c-ink-muted);
 }
 
-.section {
-  padding-top: 44px;
+.categories {
+  padding: 20px 24px 28px;
+  border-radius: 16px;
+  background: var(--c-surface);
 }
 
-.sectionLast {
-  padding-bottom: 47px;
+.categories h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
 }
 
 .categoryGrid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 8px;
-  margin: 26px 0 0;
-  padding: 0 0 39px;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 24px 8px;
+  margin: 0;
+  padding: 20px 0 0;
   list-style: none;
 }
 
@@ -261,10 +76,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 21px;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
   text-align: center;
   color: var(--c-ink);
 }
@@ -272,65 +87,80 @@
 .categoryIcon {
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: var(--c-primary-soft);
-  color: var(--c-primary-text);
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  background: #fff;
+  color: #9a3412;
+  transition: transform 0.15s ease;
+}
+
+.categoryIcon img {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
 }
 
 .categoryItem:hover {
-  color: var(--c-primary-text);
+  color: var(--c-price);
 }
 
 .categoryItem:hover .categoryIcon {
-  background: #ffe2d1;
-  transform: translateY(-2px);
-}
-
-.seeAll {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 24px;
-  color: var(--c-primary-text);
-}
-
-.seeAll:hover {
-  text-decoration: underline;
-}
-
-.gridSpacer {
-  margin-top: 16px;
+  transform: translateY(-3px);
 }
 
 @media (max-width: 991px) {
-  .heroTitle {
-    font-size: 40px;
-    line-height: 46px;
-    letter-spacing: -1.2px;
+  .container {
+    gap: 16px;
+    padding: 16px 12px 36px;
+  }
+
+  .container > section {
+    scroll-margin-top: 140px;
   }
 
   .commitments {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .categories {
+    padding: 16px 12px 20px;
+  }
+
   .categoryGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 20px;
   }
 }
 
-@media (max-width: 479px) {
-  .heroTitle {
-    font-size: 32px;
-    line-height: 38px;
+@media (max-width: 575px) {
+  .categories h2 {
+    font-size: 16px;
+    line-height: 24px;
   }
 
-  .commitments {
-    grid-template-columns: 1fr;
+  .categoryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .categoryItem {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .categoryIcon {
+    width: 68px;
+    height: 68px;
+  }
+
+  .categoryIcon img {
+    width: 62px;
+    height: 62px;
+  }
+}
+
+/* Header cao thêm một dòng ở màn rất hẹp (xem --header trong HomeIntro.module.css) */
+@media (max-width: 416px) {
+  .container > section {
+    scroll-margin-top: 190px;
   }
 }

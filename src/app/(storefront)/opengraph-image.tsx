@@ -4,13 +4,13 @@ import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
 import { OG_SIZE, OgCard } from "@/lib/og";
 
-export const alt = `${siteConfig.name} — Công nghệ thế hệ mới`;
+export const alt = `${siteConfig.name}, điện thoại và laptop chính hãng`;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
   return new ImageResponse(
-    <OgCard eyebrow="Cửa hàng công nghệ" title="Công nghệ thế hệ mới" subtitle={siteConfig.description} />,
+    <OgCard eyebrow="Cửa hàng điện tử" title="Điện thoại, laptop chính hãng" subtitle={siteConfig.description} />,
     size,
   );
 }

@@ -10,16 +10,24 @@ import { JsonLd } from "@/components/ui/JsonLd";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: { absolute: `${siteConfig.name} — Công nghệ thế hệ mới` },
+  title: { absolute: `${siteConfig.name} | Điện thoại, laptop, phụ kiện chính hãng` },
   alternates: { canonical: "/" },
   openGraph: { title: siteConfig.name, description: siteConfig.description, type: "website" },
 };
 
-export default async function Page() {
-  const [categories, featured] = await orFallbackAtBuild(
-    () => Promise.all([categoryService.list(), productService.listFeatured()]),
-    [[], []],
+// Sản phẩm từng danh mục cho các banner và kệ hàng. Cùng URL với trang danh mục nên dùng chung cache dữ liệu.
+async function listShelves() {
+  const categories = await categoryService.list();
+  return Promise.all(
+    categories.map(async (category) => ({ category, products: await productService.listByCategory(category.slug) })),
   );
+}
+
+export default async function Page() {
+  const [shelves, featured] = await orFallbackAtBuild(() => Promise.all([listShelves(), productService.listFeatured()]), [
+    [],
+    [],
+  ]);
 
   return (
     <>
@@ -32,7 +40,7 @@ export default async function Page() {
           logo: `${siteConfig.url}/images/brand/nextech-logo.png`,
         }}
       />
-      <HomeView categories={categories} featured={featured} />
+      <HomeView categories={shelves.map((s) => s.category)} featured={featured} shelves={shelves} />
     </>
   );
 }

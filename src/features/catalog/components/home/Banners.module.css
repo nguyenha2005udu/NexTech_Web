@@ -1,0 +1,729 @@
+/* Banner dùng màu phẳng cố định ở cả hai chế độ sáng/tối. Ảnh sản phẩm nền trắng nên luôn nằm trên mảng trắng,
+   hoặc hoà vào nền bằng multiply. Cỡ chữ ngoài banner: tiêu đề 28/36, nhãn 16/24, chữ nhỏ 14/20. */
+.heading {
+  padding-bottom: 12px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+}
+
+.tile,
+.heroText,
+.service {
+  --bg: #fff;
+  --fg: #1a1a2e;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+:is(.tile, .heroText, .service)[data-tone="red"] {
+  --bg: #cf1a20;
+  --fg: #fff;
+}
+
+:is(.tile, .heroText, .service)[data-tone="navy"] {
+  --bg: #1a1a2e;
+  --fg: #fff;
+}
+
+.heroText[data-tone="orange"] {
+  --bg: #c2410c;
+  --fg: #fff;
+}
+
+:is(.tile, .heroText)[data-tone="yellow"] {
+  --bg: #ffc629;
+  --fg: #a80f15;
+}
+
+/* ===== Lối tắt ===== */
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 24px 0 12px;
+  list-style: none;
+}
+
+.shortcuts a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+}
+
+.shortcuts a:hover {
+  color: var(--c-price);
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  padding: 10px;
+  border-radius: 24px;
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 29px;
+  letter-spacing: -0.04em;
+}
+
+.tile img {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+}
+
+/* ===== Banner đôi: nửa trắng để ảnh, nửa màu cắt chéo để chữ ===== */
+.heroRow {
+  --item: calc((100% - 16px) / 2);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 39% 61%;
+  height: 211px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.heroArt {
+  position: relative;
+}
+
+.heroArt img {
+  position: absolute;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.heroArt img:first-child {
+  top: 12px;
+  left: 14px;
+  width: 170px;
+  height: 170px;
+}
+
+.heroArt img:nth-child(2) {
+  right: -10px;
+  bottom: 8px;
+  width: 92px;
+  height: 92px;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 16px 0 44px;
+  clip-path: polygon(32px 0, 100% 0, 100% 100%, 0 100%);
+  text-align: center;
+}
+
+.heroName {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.heroShout {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 44px;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.heroNote {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.facts {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.facts > span {
+  padding: 6px 12px 7px;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a2e;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.facts b {
+  display: block;
+  color: #c4141b;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+}
+
+/* ===== Lưới banner: cột lớn, cột (nhỏ + đứng), cột (nhỏ × 3) ===== */
+.grid {
+  display: grid;
+  grid-template-areas:
+    "big s1 s2"
+    "big tall s3"
+    "big tall s4";
+  grid-template-columns: minmax(0, 688fr) minmax(0, 256fr) minmax(0, 256fr);
+  gap: 20px;
+}
+
+.big {
+  grid-area: big;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 36px 40px 32px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #ffc629;
+  color: #1a1a2e;
+}
+
+.bigTitle {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 48px;
+  letter-spacing: -0.04em;
+}
+
+.bigTitle b {
+  margin-left: 12px;
+  color: #cf1a20;
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 72px;
+}
+
+/* Tờ giấy kẻ ngang có lề đỏ */
+.note {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  padding: 10px 20px 10px 64px;
+  border-radius: 4px;
+  rotate: -1.5deg;
+  background: linear-gradient(90deg, transparent 47px, #ef9a9a 47px 49px, transparent 49px), #fff;
+  box-shadow: 8px 10px 0 #e0a400;
+}
+
+.noteLine {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.noteLine + .noteLine {
+  border-top: 1px solid #c9d8ea;
+}
+
+.noteLine svg {
+  width: 36px;
+}
+
+.noteLine b {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+}
+
+.noteLine img {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+}
+
+.bigCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #cf1a20;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.big:hover .bigCta {
+  background: #a80f15;
+}
+
+.small,
+.tall {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.small:nth-of-type(3) {
+  grid-area: s1;
+}
+
+.small:nth-of-type(4) {
+  grid-area: s2;
+}
+
+.small:nth-of-type(5) {
+  grid-area: s3;
+}
+
+.small:nth-of-type(6) {
+  grid-area: s4;
+}
+
+.tall {
+  grid-area: tall;
+}
+
+.smallArt,
+.tallArt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-height: 206px;
+  padding: 14px 10px 8px;
+  overflow: hidden;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.smallArt {
+  background: #fff;
+  color: #cf1a20;
+}
+
+.smallName {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 32px;
+  letter-spacing: -0.04em;
+}
+
+.pill {
+  margin-top: 4px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #ffc629;
+  color: #1a1a2e;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.smallArt img {
+  width: 126px;
+  height: 126px;
+  margin-top: auto;
+  object-fit: contain;
+}
+
+.tallArt {
+  gap: 12px;
+  justify-content: space-between;
+  padding: 20px 16px;
+  background: #cf1a20;
+  color: #fff;
+}
+
+.tallArt .smallName {
+  font-size: 30px;
+  line-height: 36px;
+}
+
+/* Phiếu báo giá: giá đang bán và chỗ trống để khách điền */
+.ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a2e;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+}
+
+.ticket img {
+  align-self: center;
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+}
+
+.ticketName {
+  padding: 8px 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticketRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #c3c8d4;
+  white-space: nowrap;
+}
+
+.ticketRow + .ticketRow {
+  margin-top: 8px;
+}
+
+.ticketRow b {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.ticketRow i {
+  flex: 1;
+  height: 22px;
+  border-bottom: 2px solid #cf1a20;
+}
+
+.explore {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  color: var(--c-price);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ===== Giao hàng, bảo hành ===== */
+.services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.service {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  height: 232px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.serviceText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 12px 0 28px;
+  background: var(--bg);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.serviceText b {
+  color: #ffc629;
+  font-size: 76px;
+  font-weight: 800;
+  line-height: 88px;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+/* Số điện thoại dài hơn "2 giờ" */
+.service[data-tone="navy"] b {
+  font-size: 46px;
+  letter-spacing: -0.03em;
+}
+
+.serviceLink {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a2e;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.service:hover .serviceLink {
+  background: #ffc629;
+}
+
+.serviceArt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.serviceArt img {
+  flex: 0 1 auto;
+  width: 50%;
+  height: 100%;
+  min-width: 0;
+  object-fit: contain;
+}
+
+@media (max-width: 1199px) {
+  .grid {
+    grid-template-areas:
+      "big big big big"
+      "tall tall s1 s2"
+      "tall tall s3 s4";
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hero {
+    grid-template-columns: 32% 68%;
+  }
+
+  .heroShout {
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .heroArt img:first-child {
+    left: 6px;
+    width: 130px;
+    height: 180px;
+  }
+
+  .heroArt img:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+  .serviceText {
+    font-size: 16px;
+  }
+
+  .serviceText b {
+    font-size: 60px;
+    line-height: 72px;
+  }
+
+  .service[data-tone="navy"] b {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 991px) {
+  .services {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .heading {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .shortcuts {
+    gap: 6px;
+    padding: 12px 0 4px;
+  }
+
+  .shortcuts a {
+    gap: 8px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .tile {
+    width: 62px;
+    height: 62px;
+    padding: 4px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  .tile img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .heroRow {
+    --item: 100%;
+  }
+
+  .hero {
+    height: 172px;
+  }
+
+  .heroText {
+    padding: 0 8px 0 26px;
+    clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .heroName {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .heroShout {
+    font-size: 25px;
+    line-height: 32px;
+  }
+
+  .heroNote {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .facts {
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .facts > span {
+    padding: 4px 8px 5px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .facts b {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .heroArt img:first-child {
+    width: 104px;
+    height: 146px;
+  }
+
+  .grid {
+    grid-template-areas:
+      "big big"
+      "s1 s2"
+      "s3 s4"
+      "tall tall";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .big {
+    gap: 18px;
+    padding: 20px 16px;
+  }
+
+  .bigTitle {
+    font-size: 26px;
+    line-height: 34px;
+  }
+
+  .bigTitle b {
+    margin-left: 6px;
+    font-size: 38px;
+    line-height: 46px;
+  }
+
+  .note {
+    padding: 6px 12px 6px 44px;
+    background: linear-gradient(90deg, transparent 33px, #ef9a9a 33px 35px, transparent 35px), #fff;
+  }
+
+  .noteLine {
+    grid-template-columns: 26px minmax(0, 1fr) 64px;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .noteLine svg {
+    width: 26px;
+  }
+
+  .noteLine b {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .noteLine img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .bigCta {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .smallName {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .service {
+    height: 148px;
+  }
+
+  .serviceText {
+    padding: 0 8px 0 16px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .serviceText b {
+    font-size: 46px;
+    line-height: 52px;
+  }
+
+  .service[data-tone="navy"] b {
+    font-size: 27px;
+    line-height: 44px;
+  }
+
+  .serviceLink {
+    margin-top: 4px;
+    padding: 5px 12px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+}
