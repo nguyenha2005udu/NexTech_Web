@@ -211,10 +211,6 @@
   background: var(--c-surface);
 }
 
-.tabsCard :global(.ant-tabs-tab) {
-  font-weight: 800;
-}
-
 .tabColumns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
