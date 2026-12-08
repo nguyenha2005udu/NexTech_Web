@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isVnMobile } from "@/entities/user";
 
 // FDD 1.2.2 — schema dùng chung cho form (client) và Server Action (server).
 // Giới hạn khớp CreateAddressDto / UpdateAddressDto của identity-service (address.dto.ts).
@@ -12,7 +13,7 @@ export const recipientNameSchema = z
 export const phoneNumberSchema = z
   .string({ error: "Vui lòng nhập số điện thoại" })
   .trim()
-  .regex(/^[0-9+ ]{8,15}$/, "Số điện thoại không hợp lệ");
+  .refine(isVnMobile, "Số điện thoại không hợp lệ");
 
 export const fullAddressSchema = z
   .string({ error: "Vui lòng nhập địa chỉ" })

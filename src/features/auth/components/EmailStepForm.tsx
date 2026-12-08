@@ -7,6 +7,7 @@ import { requestOtp } from "../actions";
 import { useAuthAction } from "../hooks/useAuthAction";
 import { emailSchema, type OtpPurpose } from "../schemas";
 import { EmailInput } from "./fields";
+import { FormErrorAlert } from "./FormErrorAlert";
 import styles from "./auth.module.css";
 
 type Props = {
@@ -31,6 +32,7 @@ export function EmailStepForm({ purpose, defaultEmail, onSent }: Props) {
       <Form.Item name="email" label="Email" rules={[zodRule(emailSchema)]} validateTrigger="onBlur">
         <EmailInput autoFocus />
       </Form.Item>
+      <FormErrorAlert />
       <Button type="primary" htmlType="submit" block loading={pending} className={styles.submit}>
         Gửi mã xác thực
       </Button>

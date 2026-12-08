@@ -54,6 +54,9 @@ async function readSession(req: NextRequest): Promise<Session> {
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  // G-1: /403 là trang tĩnh nên tự nó luôn trả 200; giữ nguyên nội dung nhưng trả đúng mã 403
+  if (pathname === routes.forbidden) return NextResponse.rewrite(req.nextUrl, { status: 403 });
+
   const session = await readSession(req);
 
   let res: NextResponse;
@@ -87,5 +90,6 @@ export const config = {
     "/login",
     "/register",
     "/forgot-password",
+    "/403",
   ],
 };

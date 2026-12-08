@@ -10,6 +10,8 @@ describe("addressFormSchema", () => {
   it.each([
     ["tên quá ngắn", { recipientName: "A" }, "recipientName"],
     ["số điện thoại sai", { phoneNumber: "abc" }, "phoneNumber"],
+    ["số không bắt đầu bằng 0/+84", { phoneNumber: "1234567890" }, "phoneNumber"],
+    ["đầu số không phải di động", { phoneNumber: "0123456789" }, "phoneNumber"],
     ["địa chỉ quá ngắn", { fullAddress: "x" }, "fullAddress"],
     ["địa chỉ quá dài", { fullAddress: "x".repeat(256) }, "fullAddress"],
   ])("từ chối khi %s", (_label, override, field) => {

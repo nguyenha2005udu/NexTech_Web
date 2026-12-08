@@ -12,11 +12,12 @@ describe("profileFormSchema", () => {
     expect(r.success && r.data).toMatchObject({ phone: "", interests: [] });
   });
 
-  it.each(["abc", "123", "0901-234-567", "1234567890", "090123456", "+85 901234567"])("từ chối số điện thoại sai: %s", (phone) => {
+  // Backend chỉ nhận số di động (đầu 3/5/7/8/9), nên số bàn 028… cũng bị từ chối ngay ở form
+  it.each(["abc", "123", "0901-234-567", "1234567890", "090123456", "+85 901234567", "02838123456"])("từ chối số điện thoại sai: %s", (phone) => {
     expect(profileFormSchema.safeParse({ ...valid, phone }).success).toBe(false);
   });
 
-  it.each(["0901234567", "+84901234567", "+84 901 234 567", "02838123456"])("chấp nhận số điện thoại Việt Nam: %s", (phone) => {
+  it.each(["0901234567", "+84901234567", "+84 901 234 567", "0351234567"])("chấp nhận số điện thoại Việt Nam: %s", (phone) => {
     expect(profileFormSchema.safeParse({ ...valid, phone }).success).toBe(true);
   });
 

@@ -115,7 +115,8 @@ export function PriceAlertButton({ productId, productName, price }: Props) {
             setError(null);
           }}
           formatter={(v) => (v ? formatNumber(Number(v)) : "")}
-          parser={(v) => Number((v ?? "").replace(/\D/g, ""))}
+          // Giữ dấu "-" để số âm bị báo lỗi (K-1): bỏ hết ký tự không phải số thì "-5000000" thành 5.000.000 hợp lệ
+          parser={(v) => Number((v ?? "").replace(/[^\d-]/g, ""))}
           status={error ? "error" : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "price-alert-error" : undefined}
