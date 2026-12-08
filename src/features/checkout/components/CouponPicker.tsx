@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { Button, Input, Modal, Radio } from "antd";
 import type { Coupon, CouponCategory } from "@/entities/coupon";
+import { formatDateTime } from "@/lib/format";
 import { couponProblem } from "../pricing";
 import styles from "./Checkout.module.css";
 
@@ -118,6 +119,8 @@ export function CouponPicker({ open, coupons, subtotal, selectedCodes, onSelect,
                     <span className={styles.strong}>{c.code}</span>
                     <br />
                     <span className={styles.muted}>{problem ?? c.description}</span>
+                    <br />
+                    <span className={styles.muted}>{c.valid_until ? `HSD: ${formatDateTime(c.valid_until)}` : "Không giới hạn thời gian"}</span>
                   </Radio>
                 );
               })}

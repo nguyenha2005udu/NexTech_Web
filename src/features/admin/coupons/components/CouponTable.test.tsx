@@ -54,7 +54,7 @@ describe("CouponTable", () => {
     expect(within(row).getByText("%")).toBeInTheDocument();
     expect(within(row).getByText("10%")).toBeInTheDocument();
     expect(within(row).getByText("124/500")).toBeInTheDocument();
-    expect(within(row).getByText("31/12/2026")).toBeInTheDocument();
+    expect(within(row).getByText("31/12/2026 23:59")).toBeInTheDocument();
     expect(within(row).getByText("Đang chạy")).toBeInTheDocument();
   });
 

@@ -6,7 +6,7 @@ import { App, Button, Popconfirm, Table, Tag } from "antd";
 import type { TableColumnsType, TableProps } from "antd";
 import { COUPON_STATUS_META, couponDisplayStatus, type AdminCoupon } from "@/entities/coupon";
 import { useAdminListParams } from "@/hooks/useAdminListParams";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDateTime, formatNumber } from "@/lib/format";
 import { toggleCoupon } from "../actions";
 import { formatCouponUsage, formatCouponValue } from "../coupon.rules";
 import styles from "./coupons.module.css";
@@ -88,8 +88,8 @@ function buildColumns(now: Date): TableColumnsType<AdminCoupon> {
       title: "HSD",
       dataIndex: "valid_until",
       key: "valid_until",
-      width: 120,
-      render: (iso: string | null) => <span className={styles.muted}>{iso ? formatDate(iso) : "Không hạn"}</span>,
+      width: 150,
+      render: (iso: string | null) => <span className={styles.muted}>{iso ? formatDateTime(iso) : "Không hạn"}</span>,
     },
     {
       title: "TRẠNG THÁI",

@@ -18,7 +18,15 @@ export function SocialLogin() {
     <div className={styles.social}>
       <div className={styles.divider}>hoặc</div>
       {PROVIDERS.map(({ id, label, Icon }) => (
-        <Button key={id} block href={`/api/auth/${id}`} className={styles.socialButton} icon={<Icon />}>
+        <Button
+          key={id}
+          block
+          href={`/api/auth/${id}`}
+          className={styles.socialButton}
+          icon={<Icon />}
+          // Giữ focus ở ô đang nhập: bấm nút không làm ô email "blur" nên không hiện lỗi "vui lòng nhập email"
+          onMouseDown={(e) => e.preventDefault()}
+        >
           {label}
         </Button>
       ))}
