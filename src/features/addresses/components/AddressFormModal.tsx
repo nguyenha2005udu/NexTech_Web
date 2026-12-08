@@ -1,12 +1,24 @@
 "use client";
 
 // FDD 1.2.2 — Form thêm / sửa địa chỉ trong hộp thoại. `address` có → sửa; không có → thêm.
-import { useEffect, useTransition } from "react";
-import { App, Checkbox, Form, Input, Modal } from "antd";
+import { useEffect, useRef, useTransition } from "react";
+import { App, Checkbox, Form, Input, Modal, Select } from "antd";
 import type { Address } from "@/entities/address";
 import { zodRule } from "@/lib/zod-rule";
 import { createAddress, updateAddress } from "../actions";
-import { fullAddressSchema, phoneNumberSchema, recipientNameSchema, type AddressFormInput } from "../schemas";
+import { composeAddress, splitAddress } from "../divisions";
+import { useDivisions } from "../hooks/useDivisions";
+import { phoneNumberSchema, recipientNameSchema } from "../schemas";
+
+interface FormValues {
+  recipientName: string;
+  phoneNumber: string;
+  provinceCode?: number;
+  wardCode?: number;
+  street: string;
+  isDefault: boolean;
+}
+
 interface Props {
   open: boolean;
   address: Address | null;
@@ -14,9 +26,12 @@ interface Props {
 }
 
 export function AddressFormModal({ open, address, onClose }: Props) {
-  const [form] = Form.useForm();
+  const [form] = Form.useForm<FormValues>();
+  const pendingWard = useRef<string | undefined>(undefined);
   const [pending, startTransition] = useTransition();
   const { message } = App.useApp();
+  const provinceCode = Form.useWatch("provinceCode", form) as number | undefined;
+  const { provinces, wards, loadingWards, error } = useDivisions(provinceCode);
 
   // Mở hộp → nạp lại giá trị (thêm: trống; sửa: địa chỉ đang chọn).
   useEffect(() => {
@@ -25,21 +40,50 @@ export function AddressFormModal({ open, address, onClose }: Props) {
     form.setFieldsValue({
       recipientName: address?.recipient_name ?? "",
       phoneNumber: address?.phone_number ?? "",
-      fullAddress: address?.full_address ?? "",
+      street: address?.full_address ?? "",
       isDefault: address?.is_default ?? false,
     });
   }, [open, address, form]);
 
-  function onFinish(values: AddressFormInput) {
+  // Sửa địa chỉ cũ (chuỗi tự do): khi đã có danh sách tỉnh, chọn sẵn tỉnh trùng tên ở cuối chuỗi.
+  useEffect(() => {
+    if (!open || !address || !provinces.length) return;
+    const parsed = splitAddress(address.full_address, provinces);
+    if (!parsed.province) return;
+    form.setFieldsValue({ provinceCode: parsed.province.code, street: parsed.street });
+    pendingWard.current = parsed.wardName;
+  }, [open, address, provinces, form]);
+
+  // Có danh sách phường/xã → chọn sẵn phường/xã khớp tên (chỉ khi sửa địa chỉ cũ).
+  useEffect(() => {
+    if (!pendingWard.current || !wards.length) return;
+    const w = wards.find((x) => x.name.toLowerCase() === pendingWard.current?.toLowerCase());
+    pendingWard.current = undefined;
+    if (w) form.setFieldsValue({ wardCode: w.code });
+  }, [wards, form]);
+
+  function onProvinceChange() {
+    form.setFieldsValue({ wardCode: undefined });
+  }
+
+  function onFinish(values: FormValues) {
+    const province = provinces.find((p) => p.code === values.provinceCode);
+    const ward = wards.find((w) => w.code === values.wardCode);
+    const input = {
+      recipientName: values.recipientName,
+      phoneNumber: values.phoneNumber,
+      fullAddress: composeAddress(values.street, ward?.name ?? "", province?.name ?? ""),
+      isDefault: values.isDefault,
+    };
     startTransition(async () => {
-      const result = address ? await updateAddress(address.id, values) : await createAddress(values);
+      const result = address ? await updateAddress(address.id, input) : await createAddress(input);
       if (result.ok) {
         message.success(address ? "Đã cập nhật địa chỉ" : "Đã thêm địa chỉ");
         onClose();
         return;
       }
       const fields = Object.entries(result.fieldErrors ?? {});
-      if (fields.length) form.setFields(fields.map(([name, errors]) => ({ name, errors: [errors] })));
+      if (fields.length) form.setFields(fields.map(([name, errors]) => ({ name: (name === "fullAddress" ? "street" : name) as keyof FormValues, errors: [errors] })));
       else message.warning(result.message);
     });
   }
@@ -62,8 +106,33 @@ export function AddressFormModal({ open, address, onClose }: Props) {
         <Form.Item name="phoneNumber" label="Số điện thoại" rules={[zodRule(phoneNumberSchema)]} validateTrigger="onBlur">
           <Input size="large" inputMode="tel" autoComplete="tel" placeholder="0901234567" />
         </Form.Item>
-        <Form.Item name="fullAddress" label="Địa chỉ" rules={[zodRule(fullAddressSchema)]} validateTrigger="onBlur">
-          <Input.TextArea rows={3} maxLength={255} autoComplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" />
+        <Form.Item name="provinceCode" label="Tỉnh / Thành phố" rules={[{ required: true, message: "Vui lòng chọn tỉnh / thành phố" }]}>
+          <Select
+            size="large"
+            showSearch={{ optionFilterProp: "label" }}
+            placeholder={error ? "Không tải được danh sách, thử lại sau" : "Chọn tỉnh / thành phố"}
+            loading={!provinces.length && !error}
+            options={provinces.map((p) => ({ value: p.code, label: p.name }))}
+            onChange={onProvinceChange}
+          />
+        </Form.Item>
+        <Form.Item name="wardCode" label="Phường / Xã" rules={[{ required: true, message: "Vui lòng chọn phường / xã" }]}>
+          <Select
+            size="large"
+            showSearch={{ optionFilterProp: "label" }}
+            placeholder="Chọn phường / xã"
+            disabled={!provinceCode}
+            loading={loadingWards}
+            options={wards.map((w) => ({ value: w.code, label: w.name }))}
+          />
+        </Form.Item>
+        <Form.Item
+          name="street"
+          label="Số nhà, tên đường"
+          rules={[{ required: true, whitespace: true, message: "Vui lòng nhập số nhà, tên đường" }, { max: 150, message: "Tối đa 150 ký tự" }]}
+          validateTrigger="onBlur"
+        >
+          <Input size="large" autoComplete="address-line1" placeholder="Ví dụ: 12 Nguyễn Trãi" />
         </Form.Item>
         <Form.Item name="isDefault" valuePropName="checked">
           <Checkbox>Đặt làm địa chỉ mặc định</Checkbox>
