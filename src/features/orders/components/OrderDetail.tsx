@@ -1,4 +1,5 @@
-// FDD 5.2.3 + 5.2.5 — Chi tiết đơn (Figma 04.06 / 04.07). Server Component; nút huỷ chỉ hiện khi canCancel.
+// FDD 5.2.3 + 5.2.5 — Chi tiết đơn (Figma 04.06 / 04.07). Server Component; nút huỷ chỉ hiện khi canCancel,
+// nút "Đã nhận hàng" chỉ hiện khi canConfirmReceived (sổ B47).
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Tag } from "antd";
@@ -6,8 +7,9 @@ import { routes } from "@/config/routes";
 import { orderStatusMeta, type MyOrderDetail } from "@/entities/order";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { formatDateTime, formatOrderCode, formatVND } from "@/lib/format";
-import { canCancel } from "../order.rules";
+import { canCancel, canConfirmReceived } from "../order.rules";
 import { CancelOrderButton } from "./CancelOrderButton";
+import { ConfirmReceivedButton } from "./ConfirmReceivedButton";
 import styles from "./Orders.module.css";
 
 const METHOD_LABEL = { cod: "COD", payos: "PayOS / VietQR" } as const;
@@ -99,6 +101,7 @@ export function OrderDetail({ order, itemActions }: Props) {
 
       <div className={styles.actions}>
         {canCancel(order) ? <CancelOrderButton orderId={order.id} /> : null}
+        {canConfirmReceived(order) ? <ConfirmReceivedButton orderId={order.id} /> : null}
         <Link href={routes.orderLookup} className={styles.link}>
           ← Về danh sách đơn
         </Link>

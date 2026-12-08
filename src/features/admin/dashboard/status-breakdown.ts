@@ -11,8 +11,8 @@ export interface StatusRow {
 }
 
 /**
- * 4 trạng thái chính luôn hiện (kể cả 0); trạng thái phụ chỉ hiện khi count > 0, xếp theo ORDER_STATUS_META,
- * trạng thái lạ xếp cuối. Không có dòng "Hoàn tất" (✅Q-D3).
+ * 5 trạng thái chính luôn hiện (kể cả 0, có "Đã nhận hàng" theo sổ B47); trạng thái phụ chỉ hiện khi count > 0,
+ * xếp theo ORDER_STATUS_META, trạng thái lạ xếp cuối.
  */
 export function toStatusBreakdown(items: ReadonlyArray<{ status: string; count: number }>): StatusRow[] {
   const counts = new Map<string, number>();

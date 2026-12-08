@@ -68,7 +68,7 @@ const LIST_LIMIT = 100;
 
 /** Backend không trả trạng thái thanh toán ở API đơn: suy ra từ trạng thái đơn. */
 export function paymentStatusOf(status: OrderStatus): PaymentStatus {
-  if (status === "paid" || status === "shipped" || status === "success") return "success";
+  if (status === "paid" || status === "shipped" || status === "completed" || status === "success") return "success";
   if (status === "cancelled" || status === "failed") return "failed";
   return "pending";
 }
@@ -232,5 +232,14 @@ export const orderService = {
   /** Huỷ đơn (FDD 5.2.5). Điều kiện huỷ do `canCancel` kiểm trước; backend kiểm lại (chỉ đơn `pending`). */
   async cancel(id: string): Promise<void> {
     await apiFetch(`/api/orders/${encodeURIComponent(id)}/cancel`, { method: "PUT" });
+  },
+
+  /**
+   * Xác nhận đã nhận hàng (FDD 5.2): `shipped` → `completed`, `PUT /api/orders/:id/confirm-received` (NT.ORDER v1.11
+   * route 13). Backend: 404 `NT-ORD-1006` nếu không phải đơn của mình, 400 `NT-ORD-1007` nếu đơn không còn `shipped`
+   * (kể cả khi admin vừa xác nhận thay), 409 `NT-ORD-1012` khi đơn đang được xử lý.
+   */
+  async confirmReceived(id: string): Promise<void> {
+    await apiFetch(`/api/orders/${encodeURIComponent(id)}/confirm-received`, { method: "PUT" });
   },
 };

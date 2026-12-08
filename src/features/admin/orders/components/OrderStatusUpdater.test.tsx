@@ -39,7 +39,7 @@ describe("OrderStatusUpdater", () => {
   });
 
   it("trạng thái cuối → không có Select, hiện chữ 'Đơn đã ở trạng thái cuối'", () => {
-    renderWithAntd(<OrderStatusUpdater orderId={ID} status="shipped" paymentMethod="cod" />);
+    renderWithAntd(<OrderStatusUpdater orderId={ID} status="completed" paymentMethod="cod" />);
     expect(screen.getByText("Đơn đã ở trạng thái cuối")).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Lưu trạng thái" })).not.toBeInTheDocument();

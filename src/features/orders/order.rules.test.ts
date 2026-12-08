@@ -1,4 +1,4 @@
-import { ORDER_FILTER_STATUSES, canCancel, parseStatusFilter } from "./order.rules";
+import { ORDER_FILTER_STATUSES, canCancel, canConfirmReceived, parseStatusFilter } from "./order.rules";
 
 describe("canCancel", () => {
   it("huỷ được khi đơn còn chờ xử lý và chưa thu tiền", () => {
@@ -14,6 +14,19 @@ describe("canCancel", () => {
     "không huỷ được đơn ở trạng thái %s",
     (status) => {
       expect(canCancel({ status, payment_status: null })).toBe(false);
+    },
+  );
+});
+
+describe("canConfirmReceived", () => {
+  it("xác nhận được khi đơn đang giao", () => {
+    expect(canConfirmReceived({ status: "shipped" })).toBe(true);
+  });
+
+  it.each(["pending", "paid", "completed", "cancelled", "failed", "processing"] as const)(
+    "không xác nhận được đơn ở trạng thái %s",
+    (status) => {
+      expect(canConfirmReceived({ status })).toBe(false);
     },
   );
 });

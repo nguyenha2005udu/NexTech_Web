@@ -1,8 +1,17 @@
-// Đơn hàng — design/admin/04 §4. 6 giá trị `status` của order-service (đã bỏ `simulated_success` của `be/` cũ).
+// Đơn hàng — design/admin/04 §4. 7 giá trị `status` của order-service (đã bỏ `simulated_success` của `be/` cũ).
+// `completed`: người mua đã nhận hàng, chỉ đến từ `shipped` (backend sổ B47, NT.ORDER v1.11).
 import type { PaymentMethod, PaymentStatus } from "@/entities/transaction";
 
 /** `success` không có trong luật chuyển trạng thái hiện hành nhưng vẫn có đơn cũ mang giá trị này → hiển thị "Hoàn tất" (J-1). */
-export type OrderStatus = "processing" | "pending" | "paid" | "shipped" | "cancelled" | "failed" | "success";
+export type OrderStatus =
+  | "processing"
+  | "pending"
+  | "paid"
+  | "shipped"
+  | "completed"
+  | "cancelled"
+  | "failed"
+  | "success";
 
 /** Một dòng của `GET /api/admin/orders` (tiền đã đổi sang number ở service). */
 export interface AdminOrderListItem {
@@ -104,7 +113,7 @@ export interface MyOrderSummary {
    * `null`. Trang kết quả nhận gợi ý `method` từ URL sau khi đặt (chỉ để hiển thị, không dùng quyết định trạng thái).
    */
   payment_method: PaymentMethod | null;
-  /** Suy ra từ trạng thái đơn: paid/shipped → success; cancelled/failed → failed; còn lại → pending. */
+  /** Suy ra từ trạng thái đơn: paid/shipped/completed → success; cancelled/failed → failed; còn lại → pending. */
   payment_status: PaymentStatus | null;
 }
 
