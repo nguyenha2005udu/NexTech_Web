@@ -1,7 +1,6 @@
 // FDD 5.2.3 + 5.2.5 — Chi tiết đơn (Figma 04.06 / 04.07). Server Component; nút huỷ chỉ hiện khi canCancel,
 // nút "Đã nhận hàng" chỉ hiện khi canConfirmReceived (sổ B47).
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Tag } from "antd";
 import { routes } from "@/config/routes";
 import { orderStatusMeta, type MyOrderDetail } from "@/entities/order";
@@ -99,13 +98,12 @@ export function OrderDetail({ order, itemActions }: Props) {
         </section>
       </div>
 
-      <div className={styles.actions}>
-        {canCancel(order) ? <CancelOrderButton orderId={order.id} /> : null}
-        {canConfirmReceived(order) ? <ConfirmReceivedButton orderId={order.id} /> : null}
-        <Link href={routes.orderLookup} className={styles.link}>
-          ← Về danh sách đơn
-        </Link>
-      </div>
+      {canCancel(order) || canConfirmReceived(order) ? (
+        <div className={styles.actions}>
+          {canCancel(order) ? <CancelOrderButton orderId={order.id} /> : null}
+          {canConfirmReceived(order) ? <ConfirmReceivedButton orderId={order.id} /> : null}
+        </div>
+      ) : null}
     </main>
   );
 }
