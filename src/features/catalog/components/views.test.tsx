@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { Category } from "@/entities/category";
-import { makeProduct, renderWithAntd } from "@/lib/test-utils";
+import { makeProduct, renderWithAntd, renderWithProviders } from "@/lib/test-utils";
 import { CategoryProductBrowser } from "./CategoryProductBrowser";
 import { CategoryGrid, CommitmentStrip } from "./HomeSections";
 import { HomeView } from "./HomeView";
@@ -114,6 +114,11 @@ describe("HomeSections", () => {
 });
 
 describe("HomeView", () => {
+  // Khách: hàng gợi ý theo nhóm (SegmentProducts) hỏi phiên rồi không hiện
+  beforeEach(() => {
+    global.fetch = jest.fn(() => Promise.resolve({ json: () => Promise.resolve({ user: null }) })) as unknown as typeof fetch;
+  });
+
   const image = { src: "/images/products/monitor.svg", alt: "" };
   const stock = (prefix: string, count: number, price: number) =>
     Array.from({ length: count }, (_, i) => makeProduct({ name: `${prefix} ${i + 1}`, price: price + i, images: [image] }));
@@ -125,7 +130,7 @@ describe("HomeView", () => {
   ];
 
   it("hero dẫn tới toàn bộ sản phẩm; có danh mục và sản phẩm nổi bật", () => {
-    render(<HomeView categories={categories} featured={[{ ...asus, images: [image] }, { ...acer, images: [image] }]} />);
+    renderWithProviders(<HomeView categories={categories} featured={[{ ...asus, images: [image] }, { ...acer, images: [image] }]} />);
     const hero = screen.getByRole("region", { name: "Điện thoại, laptop chính hãng" });
     expect(within(hero).getByRole("link", { name: /Xem sản phẩm/ })).toHaveAttribute("href", "/search");
     expect(screen.getByRole("heading", { name: "Danh mục nổi bật" })).toBeInTheDocument();
@@ -135,12 +140,12 @@ describe("HomeView", () => {
   });
 
   it("nút Theo dõi giá ở hero dẫn tới trang cảnh báo giá", () => {
-    render(<HomeView categories={[]} featured={[]} />);
+    renderWithProviders(<HomeView categories={[]} featured={[]} />);
     expect(screen.getAllByRole("link", { name: /Theo dõi giá/ })[0]).toHaveAttribute("href", "/account/price-alerts");
   });
 
   it("banner danh mục ghi giá thấp nhất thật và dẫn tới danh mục; danh mục trống không có banner", () => {
-    render(<HomeView categories={shelves.map((s) => s.category)} featured={[]} shelves={shelves} />);
+    renderWithProviders(<HomeView categories={shelves.map((s) => s.category)} featured={[]} shelves={shelves} />);
     const banners = screen.getByRole("list", { name: "Banner danh mục" });
     const links = within(banners).getAllByRole("link");
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/categories/laptop", "/categories/dien-thoai", "/categories/loa"]);
@@ -148,7 +153,7 @@ describe("HomeView", () => {
   });
 
   it("đổi tab trong khung nổi bật thì hiện sản phẩm của danh mục đó", () => {
-    render(<HomeView categories={[]} featured={[]} shelves={shelves} />);
+    renderWithProviders(<HomeView categories={[]} featured={[]} shelves={shelves} />);
     const frame = screen.getByRole("region", { name: "Hàng ngon khách khen" });
     expect(within(frame).queryByText("Điện thoại 1")).not.toBeInTheDocument();
     fireEvent.click(within(frame).getByRole("tab", { name: "Điện thoại" }));
@@ -156,7 +161,7 @@ describe("HomeView", () => {
   });
 
   it("xen kẽ các khối: tầm giá, gợi ý, kệ hàng, giao hàng, đồ mua thêm", () => {
-    render(<HomeView categories={[]} featured={[]} shelves={shelves} />);
+    renderWithProviders(<HomeView categories={[]} featured={[]} shelves={shelves} />);
     const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(titles).toEqual([
       "Danh mục nổi bật",

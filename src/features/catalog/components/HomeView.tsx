@@ -5,6 +5,7 @@ import { CategoryGrid, CommitmentStrip } from "./HomeSections";
 import { BannerGrid, HeroBanners, ServiceBanners, ShortcutRow } from "./home/Banners";
 import { copyFor, groupByBudget, hasImage, pickShelves, type HomeShelf } from "./home/home.rules";
 import { HomeIntro, type IntroSection } from "./home/HomeIntro";
+import { SegmentProducts } from "./home/SegmentProducts";
 import { AddOnSection, BudgetSection, CampaignFrame, ShelfSection } from "./home/Shelves";
 import styles from "./Home.module.css";
 
@@ -42,6 +43,7 @@ export function HomeView({ categories, featured, shelves = [] }: Props) {
           <h2 id="featured-categories">Danh mục nổi bật</h2>
           <CategoryGrid categories={categories} covers={covers} />
         </section>
+        <SegmentProducts />
         <CampaignFrame featured={featured.filter(hasImage)} shelves={stocked.slice(0, 4)} />
         <BudgetSection groups={budgets} />
         <BannerGrid shelves={stocked} />

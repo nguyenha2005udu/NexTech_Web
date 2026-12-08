@@ -12,7 +12,7 @@ import styles from "./Shelves.module.css";
 
 const ROW_SIZE = 10;
 
-function ProductRow({ label, products, variant }: { label: string; products: Product[]; variant: "deal" | "plain" }) {
+export function ProductRow({ label, products, variant }: { label: string; products: Product[]; variant: "deal" | "plain" }) {
   return (
     <Scroller label={label} className={styles.productRow}>
       {products.slice(0, ROW_SIZE).map((p) => (
