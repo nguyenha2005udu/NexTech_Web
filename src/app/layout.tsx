@@ -1,25 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Be_Vietnam_Pro, Nunito_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { siteConfig } from "@/config/site";
 import { themeInitScript } from "@/config/theme-mode";
 import "./globals.css";
 
-const heading = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["700", "800"],
-  variable: "--font-heading",
-  display: "swap",
-});
-
-const body = Nunito_Sans({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "700", "800"],
-  variable: "--font-body",
-  display: "swap",
-});
+// Một phông cho cả trang; tiêu đề dùng lại qua --font-heading trong globals.css
+const inter = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -30,7 +19,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     // data-theme do script trong <head> đặt trước khi hydrate nên khác HTML server → suppressHydrationWarning.
-    <html lang="vi" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang="vi" className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

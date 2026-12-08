@@ -28,10 +28,7 @@ export function StorefrontFooter() {
         <div className={styles.grid}>
           <div className={styles.about}>
             <Logo height={34} />
-            <p>
-              Trợ lý mua sắm đồ điện tử thông minh — laptop, điện thoại, thiết bị thông minh chính hãng, giá tốt, kèm AI
-              gợi ý và theo dõi giá tự động.
-            </p>
+            <p>{siteConfig.description}</p>
           </div>
 
           <nav aria-label="Khám phá">
@@ -69,7 +66,7 @@ export function StorefrontFooter() {
 
         <div className={styles.bottom}>
           <span>
-            {siteConfig.name} © {year} — Trợ lý mua sắm đồ điện tử thông minh
+            {siteConfig.name} © {year}
           </span>
           <span>Chính hãng · Bảo hành toàn quốc</span>
         </div>

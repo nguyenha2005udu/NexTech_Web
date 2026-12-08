@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { Category } from "@/entities/category";
 import { makeProduct, renderWithAntd } from "@/lib/test-utils";
 import { CategoryProductBrowser } from "./CategoryProductBrowser";
@@ -114,18 +114,60 @@ describe("HomeSections", () => {
 });
 
 describe("HomeView", () => {
+  const image = { src: "/images/products/monitor.svg", alt: "" };
+  const stock = (prefix: string, count: number, price: number) =>
+    Array.from({ length: count }, (_, i) => makeProduct({ name: `${prefix} ${i + 1}`, price: price + i, images: [image] }));
+  const shelves = [
+    { category: { id: "c-1", slug: "laptop", name: "Laptop", icon: "laptop" as const }, products: stock("Laptop", 7, 15_000_000) },
+    { category: { id: "c-2", slug: "dien-thoai", name: "Điện thoại", icon: "device" as const }, products: stock("Điện thoại", 6, 4_000_000) },
+    { category: { id: "c-3", slug: "loa", name: "Loa", icon: "device" as const }, products: stock("Loa", 5, 1_000_000) },
+    { category: { id: "c-4", slug: "may-in", name: "Máy in", icon: "device" as const }, products: [] },
+  ];
+
   it("hero dẫn tới toàn bộ sản phẩm; có danh mục và sản phẩm nổi bật", () => {
-    render(<HomeView categories={categories} featured={[asus, acer]} />);
-    expect(screen.getByRole("link", { name: /Khám phá ngay/ })).toHaveAttribute("href", "/search");
+    render(<HomeView categories={categories} featured={[{ ...asus, images: [image] }, { ...acer, images: [image] }]} />);
+    const hero = screen.getByRole("region", { name: "Điện thoại, laptop chính hãng" });
+    expect(within(hero).getByRole("link", { name: /Xem sản phẩm/ })).toHaveAttribute("href", "/search");
     expect(screen.getByRole("heading", { name: "Danh mục nổi bật" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Sản phẩm nổi bật" })).toBeInTheDocument();
-    expect(screen.getAllByRole("article")).toHaveLength(2);
-    expect(screen.getByRole("link", { name: /Xem tất cả/ })).toHaveAttribute("href", "/search");
+    const featured = screen.getByRole("region", { name: "Hàng ngon khách khen" });
+    expect(within(featured).getAllByRole("article")).toHaveLength(2);
+    expect(within(featured).getByRole("link", { name: /Xem tất cả/ })).toHaveAttribute("href", "/search");
   });
 
   it("nút Theo dõi giá ở hero dẫn tới trang cảnh báo giá", () => {
     render(<HomeView categories={[]} featured={[]} />);
     expect(screen.getAllByRole("link", { name: /Theo dõi giá/ })[0]).toHaveAttribute("href", "/account/price-alerts");
+  });
+
+  it("banner danh mục ghi giá thấp nhất thật và dẫn tới danh mục; danh mục trống không có banner", () => {
+    render(<HomeView categories={shelves.map((s) => s.category)} featured={[]} shelves={shelves} />);
+    const banners = screen.getByRole("list", { name: "Banner danh mục" });
+    const links = within(banners).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/categories/laptop", "/categories/dien-thoai", "/categories/loa"]);
+    expect(links[0]).toHaveTextContent(/Giá chỉ từ 15\.000\.000.*Đang bán 7 mẫu/);
+  });
+
+  it("đổi tab trong khung nổi bật thì hiện sản phẩm của danh mục đó", () => {
+    render(<HomeView categories={[]} featured={[]} shelves={shelves} />);
+    const frame = screen.getByRole("region", { name: "Hàng ngon khách khen" });
+    expect(within(frame).queryByText("Điện thoại 1")).not.toBeInTheDocument();
+    fireEvent.click(within(frame).getByRole("tab", { name: "Điện thoại" }));
+    expect(within(frame).getByText("Điện thoại 1")).toBeVisible();
+  });
+
+  it("xen kẽ các khối: tầm giá, gợi ý, kệ hàng, giao hàng, đồ mua thêm", () => {
+    render(<HomeView categories={[]} featured={[]} shelves={shelves} />);
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(titles).toEqual([
+      "Danh mục nổi bật",
+      "Hàng ngon khách khen",
+      "Mua theo túi tiền",
+      "Hôm nay mua gì?",
+      "Laptop đi học, đi làm",
+      "Giao hàng và bảo hành",
+      "Điện thoại xịn, lên đời thôi",
+      "Có máy rồi, sắm thêm gì?Loa đủ cả",
+    ]);
   });
 });
 

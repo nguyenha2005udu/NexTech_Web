@@ -1,0 +1,70 @@
+.wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--item, 100%);
+  gap: var(--gap, 16px);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.list > li {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--c-border);
+  border-radius: 50%;
+  translate: 0 -50%;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.arrow:hover {
+  color: var(--c-primary-text);
+}
+
+.arrow:disabled {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.prev {
+  left: -14px;
+}
+
+.next {
+  right: -14px;
+}
+
+/* Màn cảm ứng vuốt trực tiếp, nút chỉ che mất ảnh */
+@media (hover: none) {
+  .arrow {
+    display: none;
+  }
+}

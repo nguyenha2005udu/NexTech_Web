@@ -1,0 +1,661 @@
+.heading {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+}
+
+/* ===== Khung chiến dịch ===== */
+.frame {
+  padding: 0 12px 16px;
+  border-radius: 16px;
+  background: #cf1a20;
+}
+
+.frameHead {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 150px;
+  padding-bottom: 22px;
+}
+
+/* Nửa mặt trống nhô lên khỏi mép khung */
+.frameDrum {
+  position: absolute;
+  bottom: 0;
+  left: 28px;
+  width: 236px;
+  height: 172px;
+  background: url("/images/home/home-drum.webp") top center / 236px no-repeat;
+}
+
+.frameTitle {
+  position: relative;
+  padding: 10px 40px 12px;
+  border-radius: 16px;
+  background: #ffe9a8;
+  color: #cf1a20;
+  font-size: clamp(24px, 3.5vw, 46px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  rotate: -1.5deg;
+}
+
+.frameTitle span {
+  color: #1a1a2e;
+}
+
+.frameNote {
+  position: absolute;
+  right: 36px;
+  bottom: 26px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  rotate: 4deg;
+}
+
+.frameNote b {
+  display: block;
+  color: #ffc629;
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 50px;
+  letter-spacing: -0.04em;
+}
+
+.frameBody {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--c-surface);
+}
+
+.frameTabs {
+  [role="tablist"] {
+    gap: 0;
+    margin: 0;
+  }
+
+  [role="tab"] {
+    padding: 20px 16px;
+    color: var(--c-ink);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+
+  [role="tab"][aria-selected="true"] {
+    border-bottom-color: #d5161d;
+    background: color-mix(in srgb, #d5161d 12%, transparent);
+    color: var(--c-ink);
+  }
+
+  [role="tabpanel"] {
+    padding: 20px 24px 8px;
+  }
+}
+
+.frameMore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 0 20px;
+  color: var(--c-price);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.frameMore:hover,
+.more:hover {
+  text-decoration: underline;
+}
+
+/* ===== Thẻ trắng + hàng sản phẩm ===== */
+.panel {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--c-surface);
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-bottom: 20px;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--c-price);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.productRow {
+  --gap: 24px;
+  --item: calc((100% - 4 * var(--gap)) / 5);
+}
+
+/* ===== Thẻ sản phẩm ===== */
+.card {
+  height: 100%;
+}
+
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: 12px;
+  border-radius: 10px;
+}
+
+.cardLink:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Ảnh sản phẩm phần lớn nền trắng → giữ khung trắng cả ở chế độ tối */
+.cardMedia {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-bottom: 12px;
+  padding: 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.cardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.cardLink:hover .cardMedia img {
+  transform: scale(1.05);
+}
+
+.cardBrand {
+  min-height: 20px;
+  color: var(--c-ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.price {
+  padding: 2px 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardName {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.cardLink:hover .cardName {
+  color: var(--c-price);
+}
+
+.priceBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  margin: 4px 0 10px;
+  padding-left: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #a8040a, #e30a12 72%);
+  color: #fff;
+}
+
+.priceBar strong {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Mép trái hình tia chớp */
+.priceFlag {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: none;
+  gap: 3px;
+  width: 68px;
+  height: 100%;
+  padding-right: 8px;
+  background: linear-gradient(100deg, #ffc22e, #ffe88a 60%);
+  clip-path: polygon(24% 0, 100% 0, 100% 100%, 8% 100%, 20% 54%, 4% 54%);
+  color: #b3060c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ===== Theo tầm giá ===== */
+.budget {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.budgetBanner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #ffc629;
+  color: #1a1a2e;
+}
+
+.budgetLead {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 48px;
+  letter-spacing: -0.04em;
+}
+
+/* Số tiền chiếm gần hết tấm banner */
+.budgetLead b {
+  display: block;
+  color: #cf1a20;
+  font-size: 200px;
+  font-weight: 900;
+  line-height: 168px;
+  letter-spacing: -0.07em;
+}
+
+.budgetLead i {
+  display: block;
+  color: #cf1a20;
+  font-size: 64px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 76px;
+}
+
+.budgetCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.budgetBanner:hover .budgetCta {
+  color: #cf1a20;
+}
+
+.budgetRow {
+  --gap: 12px;
+  --item: calc((100% - 2 * var(--gap)) / 2.75);
+}
+
+.budgetCard {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--c-surface);
+}
+
+.budgetCard h3 {
+  padding-bottom: 18px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.budgetCard h3 a:hover {
+  color: var(--c-price);
+}
+
+.budgetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budgetMedia {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f4f4f5;
+}
+
+.budgetMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.budgetName {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* ===== Đồ đi kèm ===== */
+.addOn {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--c-surface);
+}
+
+.addOnBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 174px;
+  padding: 12px 56px;
+  background: #c2410c;
+}
+
+.addOnArt {
+  display: flex;
+  gap: 16px;
+}
+
+.addOnArt img {
+  width: 128px;
+  height: 128px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.addOnArt img:nth-child(odd) {
+  rotate: -7deg;
+}
+
+.addOnArt img:nth-child(even) {
+  rotate: 6deg;
+}
+
+.addOnBanner h2 {
+  color: #fff;
+  font-size: clamp(24px, 3.4vw, 44px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  text-align: center;
+}
+
+.addOnBanner h2 span {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 4px 20px 6px;
+  border-radius: 999px;
+  background: #ffc629;
+  color: #1a1a2e;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+
+.addOnTabs {
+  padding: 16px 24px 24px;
+
+  [role="tablist"] {
+    gap: 8px;
+    border: 0;
+  }
+
+  [role="tab"] {
+    margin: 0;
+    padding: 10px 24px;
+    border: 1px solid var(--c-border-input);
+    border-radius: 999px;
+    color: var(--c-ink);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  [role="tab"][aria-selected="true"] {
+    border-color: var(--c-price);
+    color: var(--c-price);
+  }
+}
+
+.addOnGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card[data-variant="row"] {
+  border-radius: 12px;
+  background: var(--c-surface-muted);
+
+  .cardLink {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 10px;
+    padding: 14px;
+  }
+
+  .cardMedia {
+    grid-row: 1 / 4;
+    grid-column: 2;
+    align-self: center;
+    margin: 0;
+    padding: 6px;
+  }
+
+  .price {
+    color: var(--c-price);
+  }
+}
+
+@media (max-width: 1199px) {
+  .productRow {
+    --item: calc((100% - 3 * var(--gap)) / 4);
+  }
+
+  .budget {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .budgetRow {
+    --item: calc((100% - var(--gap)) / 1.8);
+  }
+
+  .addOnGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .heading {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .productRow {
+    --gap: 14px;
+    --item: calc((100% - var(--gap)) / 2.15);
+  }
+
+  .frame {
+    padding: 0 8px 10px;
+  }
+
+  .frameHead {
+    height: 104px;
+    padding-bottom: 18px;
+  }
+
+  .frameTitle {
+    padding: 8px 22px 10px;
+  }
+
+  .frameDrum,
+  .frameNote {
+    display: none;
+  }
+
+  .frameTabs {
+    [role="tab"] {
+      padding: 12px;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    [role="tabpanel"] {
+      padding: 14px 12px 4px;
+    }
+  }
+
+  .panel {
+    padding: 16px 12px;
+  }
+
+  .priceBar {
+    height: 40px;
+    padding-left: 8px;
+  }
+
+  .priceBar strong {
+    font-size: 14px;
+  }
+
+  .priceFlag {
+    width: 54px;
+    padding-right: 5px;
+    font-size: 13px;
+  }
+
+  .budget {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .budgetLead {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .budgetLead b {
+    display: inline;
+    font-size: 88px;
+    line-height: 80px;
+  }
+
+  .budgetLead i {
+    display: inline;
+    margin-right: 40px;
+    font-size: 44px;
+  }
+
+  .budgetCard h3 {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .budgetRow {
+    --item: 78%;
+  }
+
+  .addOnBanner {
+    flex-direction: column-reverse;
+    padding: 18px 16px;
+  }
+
+  .addOnBanner h2 span {
+    padding: 4px 12px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .addOnArt {
+    gap: 10px;
+  }
+
+  .addOnArt img {
+    width: 70px;
+    height: 70px;
+    border-radius: 16px;
+  }
+
+  .addOnTabs {
+    padding: 14px 12px;
+
+    [role="tab"] {
+      padding: 8px 16px;
+    }
+  }
+}
+
+@media (max-width: 575px) {
+  /* Đủ rộng để giá 8 chữ số không đè lên điểm đánh giá */
+  .productRow {
+    --item: calc((100% - var(--gap)) / 1.8);
+  }
+
+  .addOnGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardLink:hover .cardMedia img {
+    transform: none;
+  }
+}

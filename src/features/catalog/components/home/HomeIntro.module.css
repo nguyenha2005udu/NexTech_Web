@@ -1,0 +1,320 @@
+/* Màn mở đầu: cao đúng một màn hình, chuỗi cảnh chạy một lần khi trang mở. */
+.stage {
+  /* Header 67px + thanh tiện ích 30px phía trên nó */
+  --header: 97px;
+  --drum: min(42vh, 74vw, 360px);
+  position: relative;
+  height: calc(100vh - var(--header));
+  height: calc(100svh - var(--header));
+  min-height: 480px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #3a1330 0%, #1c0a4a 42%, #0a0420 78%, #05020f 100%);
+  color: #fff;
+  isolation: isolate;
+}
+
+.drum,
+.bird,
+.globe,
+.tunnel,
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.tunnel {
+  width: max(112vw, 150vh);
+  aspect-ratio: 1;
+  background: url("/images/home/home-tunnel.webp") center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  animation: tunnelRush 70s cubic-bezier(0.05, 0.6, 0.3, 1) both;
+}
+
+.glow {
+  width: calc(var(--drum) * 2.3);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 178, 12, 1) 0%, rgba(238, 150, 0, 0.9) 36%, rgba(190, 108, 0, 0.45) 54%, transparent 70%);
+}
+
+.drum {
+  width: var(--drum);
+  aspect-ratio: 1;
+  background: url("/images/home/home-drum.webp") center / contain no-repeat;
+  mask-image: linear-gradient(#000 62%, rgba(0, 0, 0, 0.35) 100%);
+  animation: drumScene 4.6s linear both;
+}
+
+.bird {
+  width: calc(var(--drum) * 3.1);
+  margin-left: calc(var(--drum) * 0.05);
+  filter: drop-shadow(0 0 18px rgba(255, 170, 40, 0.7));
+  animation: birdScene 2.8s cubic-bezier(0.3, 0.8, 0.4, 1) 1.6s both;
+}
+
+.globe {
+  width: calc(var(--drum) * 1.56);
+  height: calc(var(--drum) * 1.56);
+  animation: globeIn 1s cubic-bezier(0.22, 1, 0.36, 1) 4.1s both;
+}
+
+.word {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  left: 16px;
+  translate: 0 -50%;
+  color: #fff;
+  font-family: inherit;
+  font-size: clamp(38px, 5.6vw, 78px);
+  font-weight: 300;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 2px 24px rgba(40, 10, 60, 0.45);
+  pointer-events: none;
+}
+
+.wordFirst {
+  animation: wordPass 1.9s ease 2.3s both;
+}
+
+.wordLast {
+  animation: wordSweep 1s ease-out 4.3s both;
+}
+
+.actions {
+  position: absolute;
+  right: 16px;
+  bottom: 76px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  animation: fadeIn 0.6s ease 4.7s both;
+}
+
+/* Tab bàn phím vào nút khi nút chưa hiện → hiện ngay */
+.actions:focus-within {
+  animation: none;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  transition: background-color 0.15s ease;
+}
+
+.primary {
+  background: #c2410c;
+}
+
+.primary:hover {
+  background: #a5360a;
+  color: #fff;
+}
+
+.secondary {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(20, 8, 60, 0.45);
+}
+
+.secondary:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.sections a:focus-visible {
+  outline-color: #fff;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Lao nhanh vào đường hầm rồi trôi chậm */
+@keyframes tunnelRush {
+  from {
+    transform: scale(0.55) rotate(0deg);
+  }
+
+  4% {
+    transform: scale(1) rotate(14deg);
+  }
+
+  to {
+    transform: scale(1.18) rotate(70deg);
+  }
+}
+
+/* Trống tiến lại gần → giữ → phóng to lao xuyên qua mặt trống */
+@keyframes drumScene {
+  0% {
+    opacity: 1;
+    transform: scale(0.72) rotate(-24deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  24% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  86% {
+    opacity: 1;
+    transform: scale(1.04) rotate(10deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.6) rotate(26deg);
+  }
+}
+
+@keyframes birdScene {
+  0% {
+    opacity: 0;
+    clip-path: inset(-20% 100% -20% 0);
+    transform: translateX(-22%);
+  }
+
+  32% {
+    opacity: 1;
+    clip-path: inset(-20% -10% -20% 0);
+    transform: translateX(0);
+  }
+
+  82% {
+    opacity: 1;
+    clip-path: inset(-20% -10% -20% 0);
+    transform: translateX(2%);
+  }
+
+  100% {
+    opacity: 0;
+    clip-path: inset(-20% -10% -20% 0);
+    transform: translateX(26%) scale(1.2);
+  }
+}
+
+@keyframes wordPass {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.12em;
+  }
+
+  30%,
+  78% {
+    opacity: 1;
+    letter-spacing: 0;
+  }
+
+  100% {
+    opacity: 0;
+    letter-spacing: 0;
+  }
+}
+
+@keyframes wordSweep {
+  from {
+    opacity: 1;
+    clip-path: inset(-10% 100% -10% 0);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+
+@keyframes globeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ===== Thanh mục ở đáy ===== */
+.sections {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: safe center;
+  gap: 48px;
+  height: 48px;
+  padding: 0 24px;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(9, 6, 50, 0.55);
+  scrollbar-width: none;
+}
+
+.sections a {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.sections a:hover {
+  border-color: #f26d21;
+  color: #ffad80;
+}
+
+.sections a:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 991px) {
+  .stage {
+    --header: 124px;
+  }
+
+  /* Chừa chỗ bên phải để cuộn hết thanh thì mục cuối không nằm dưới nút Trợ lý AI */
+  .sections {
+    gap: 28px;
+    padding-right: 84px;
+  }
+}
+
+/* Dưới ~416px nhóm nút của header xuống thêm một dòng */
+@media (max-width: 416px) {
+  .stage {
+    --header: 174px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation-delay: 0s !important;
+  }
+}
