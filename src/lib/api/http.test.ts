@@ -7,7 +7,8 @@ const cookieStore = {
   get: jest.fn((name: string) => (name === "access_token" ? { value: "at-1" } : undefined)),
   set: jest.fn(),
 };
-jest.mock("next/headers", () => ({ cookies: async () => cookieStore }));
+let incomingHeaders = new Headers();
+jest.mock("next/headers", () => ({ cookies: async () => cookieStore, headers: async () => incomingHeaders }));
 
 const fetchMock = jest.fn<Promise<Response>, [URL, RequestInit]>();
 
@@ -40,6 +41,27 @@ describe("apiFetch", () => {
     const [, init] = fetchMock.mock.calls[0]!;
     expect(init.headers).toMatchObject({ "Idempotency-Key": "k-1", "Content-Type": "application/json" });
   });
+
+  it("chuyển IP thật của khách (CF-Connecting-IP) sang gateway", async () => {
+    incomingHeaders = new Headers({ "CF-Connecting-IP": "203.0.113.7", "X-Forwarded-For": "1.2.3.4" });
+    fetchMock.mockResolvedValue(jsonResponse(200, {}));
+    await apiFetch("/api/auth/login", { method: "POST", body: {} });
+    incomingHeaders = new Headers();
+    const [, init] = fetchMock.mock.calls[0]!;
+    expect(init.headers).toMatchObject({ "X-Forwarded-For": "203.0.113.7" });
+  });
+
+  it.each([["không đi qua Cloudflare", {}], ["giá trị không phải IP", { "CF-Connecting-IP": "abc, 1.1.1.1" }]])(
+    "không gửi X-Forwarded-For khi %s",
+    async (_name, incoming) => {
+      incomingHeaders = new Headers(incoming);
+      fetchMock.mockResolvedValue(jsonResponse(200, {}));
+      await apiFetch("/api/auth/me");
+      incomingHeaders = new Headers();
+      const [, init] = fetchMock.mock.calls[0]!;
+      expect(init.headers).not.toHaveProperty("X-Forwarded-For");
+    },
+  );
 
   it("không gửi Content-Type khi không có body", async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, []));
