@@ -3,7 +3,7 @@ import type { Category } from "@/entities/category";
 import type { Product } from "@/entities/product";
 import { CategoryGrid, CommitmentStrip } from "./HomeSections";
 import { BannerGrid, HeroBanners, ServiceBanners, ShortcutRow } from "./home/Banners";
-import { copyFor, groupByBudget, hasImage, pickShelves, type HomeShelf } from "./home/home.rules";
+import { copyFor, groupByBudget, hasImage, pickParts, pickShelves, type HomeShelf } from "./home/home.rules";
 import { HomeIntro, type IntroSection } from "./home/HomeIntro";
 import { SegmentProducts } from "./home/SegmentProducts";
 import { AddOnSection, BudgetSection, CampaignFrame, ShelfSection } from "./home/Shelves";
@@ -14,7 +14,9 @@ type Props = { categories: Category[]; featured: Product[]; shelves?: HomeShelf[
 // FDD 2.1 — Trang chủ: màn mở đầu trống đồng, rồi banner xen kẽ sản phẩm.
 export function HomeView({ categories, featured, shelves = [] }: Props) {
   const stocked = pickShelves(shelves);
-  const [first, second, ...others] = stocked;
+  const parts = pickParts(shelves);
+  // Linh kiện đã có khối riêng: không bày lại ở các kệ bên dưới
+  const [first, second, ...others] = stocked.filter((s) => s.category.id !== parts?.category.id);
   const budgets = groupByBudget(stocked);
   const covers = Object.fromEntries(shelves.map((s) => [s.category.id, s.products.find(hasImage)?.images[0]]));
 
@@ -29,6 +31,7 @@ export function HomeView({ categories, featured, shelves = [] }: Props) {
         ]
       : []),
     ...(second ? [{ id: "ke-2", label: second.category.name }] : []),
+    ...(parts ? [{ id: "linh-kien", label: parts.category.name }] : []),
     ...(others.length > 0 ? [{ id: "do-di-kem", label: "Đồ đi kèm" }] : []),
   ];
 
@@ -50,6 +53,7 @@ export function HomeView({ categories, featured, shelves = [] }: Props) {
         {first ? <ShelfSection id="ke-1" title={copyFor(first.category.name).shelf} shelf={first} /> : null}
         <ServiceBanners shelves={stocked} />
         {second ? <ShelfSection id="ke-2" title={copyFor(second.category.name).shelf} shelf={second} /> : null}
+        {parts ? <ShelfSection id="linh-kien" title={copyFor(parts.category.name).shelf} shelf={parts} /> : null}
         <AddOnSection shelves={others} />
         <CommitmentStrip />
       </div>

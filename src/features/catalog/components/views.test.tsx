@@ -174,6 +174,18 @@ describe("HomeView", () => {
       "Có máy rồi, sắm thêm gì?Loa đủ cả",
     ]);
   });
+
+  it("linh kiện có khối riêng dẫn tới danh mục, không bày lại ở đồ mua thêm", () => {
+    const category = { id: "c-5", slug: "linh-kien", name: "Linh kiện", icon: "cpu" as const };
+    renderWithProviders(
+      <HomeView categories={[]} featured={[]} shelves={[...shelves, { category, products: stock("CPU", 5, 3_000_000) }]} />,
+    );
+    const parts = screen.getByRole("region", { name: "Linh kiện chính hãng" });
+    expect(within(parts).getAllByRole("article")).toHaveLength(5);
+    expect(within(parts).getByRole("link", { name: /Xem Linh kiện/ })).toHaveAttribute("href", "/categories/linh-kien");
+    const addOn = screen.getByRole("region", { name: /sắm thêm gì/ });
+    expect(within(addOn).queryByRole("tab", { name: "Linh kiện" })).not.toBeInTheDocument();
+  });
 });
 
 describe("ListingView", () => {
