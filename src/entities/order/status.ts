@@ -9,19 +9,20 @@ export interface OrderStatusMeta {
   barColor: string;
 }
 
-/** Thứ tự khai báo = thứ tự hiển thị. 4 trạng thái đầu có trong mockup; ✅Q-D3: không có "Hoàn tất". */
+/** Thứ tự khai báo = thứ tự hiển thị. `completed` thêm theo backend sổ B47 (người mua bấm "Đã nhận hàng"). */
 export const ORDER_STATUS_META: Record<OrderStatus, OrderStatusMeta> = {
   pending: { label: "Chờ xử lý", color: "orange", barColor: "#faad14" },
   paid: { label: "Đã thanh toán", color: "blue", barColor: "#1677ff" },
   shipped: { label: "Đang giao", color: "cyan", barColor: "#13c2c2" },
+  completed: { label: "Đã nhận hàng", color: "green", barColor: "#52c41a" },
   cancelled: { label: "Đã huỷ", color: "red", barColor: "#f5222d" },
   processing: { label: "Đang tạo đơn", color: "default", barColor: "#8c8c8c" },
   failed: { label: "Thất bại", color: "default", barColor: "#595959" },
   success: { label: "Hoàn tất", color: "green", barColor: "#52c41a" },
 };
 
-/** 4 trạng thái chính luôn hiện ở dashboard, kể cả khi bằng 0. */
-export const PRIMARY_ORDER_STATUSES: readonly OrderStatus[] = ["pending", "paid", "shipped", "cancelled"];
+/** 5 trạng thái chính luôn hiện ở dashboard và ô lọc của admin, kể cả khi bằng 0. */
+export const PRIMARY_ORDER_STATUSES: readonly OrderStatus[] = ["pending", "paid", "shipped", "completed", "cancelled"];
 
 export const ORDER_STATUSES = Object.keys(ORDER_STATUS_META) as OrderStatus[];
 

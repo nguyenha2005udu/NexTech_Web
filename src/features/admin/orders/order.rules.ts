@@ -4,13 +4,21 @@ import { orderIdSchema } from "./schemas";
 
 export const ORDER_PAGE_SIZE = 20;
 
-/** Ô lọc trạng thái: 4 trạng thái của mockup, theo thứ tự `ORDER_STATUS_META` (§1.2 T2). */
+/** Ô lọc trạng thái: 4 trạng thái của mockup + "Đã nhận hàng" (sổ B47), theo thứ tự `ORDER_STATUS_META` (§1.2 T2). */
 export const ORDER_STATUS_OPTIONS: ReadonlyArray<{ value: OrderStatus; label: string }> = PRIMARY_ORDER_STATUSES.map(
   (value) => ({ value, label: orderStatusMeta(value).label }),
 );
 
 /** Giá trị `status` order-service chấp nhận (gửi giá trị khác → 400 NT-GEN-0001). */
-const API_FILTER_STATUSES: readonly OrderStatus[] = ["processing", "pending", "paid", "shipped", "cancelled", "failed"];
+const API_FILTER_STATUSES: readonly OrderStatus[] = [
+  "processing",
+  "pending",
+  "paid",
+  "shipped",
+  "completed",
+  "cancelled",
+  "failed",
+];
 
 type RawSearchParams = Readonly<Record<string, string | string[] | undefined>>;
 

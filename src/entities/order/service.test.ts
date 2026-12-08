@@ -217,6 +217,19 @@ describe("orderService — huỷ đơn", () => {
   });
 });
 
+describe("orderService — xác nhận đã nhận hàng", () => {
+  it("confirmReceived gọi PUT /api/orders/:id/confirm-received", async () => {
+    fetchMock.mockResolvedValue({ id: "o-1", status: "completed", updated_at: "2026-12-08T10:00:00.000Z" });
+    await orderService.confirmReceived("o-1");
+    expect(fetchMock).toHaveBeenCalledWith("/api/orders/o-1/confirm-received", { method: "PUT" });
+  });
+
+  it("confirmReceived để lỗi backend (đơn không còn shipped) nổi lên", async () => {
+    fetchMock.mockRejectedValue(new ApiError(400, 'Không thể chuyển đơn từ "completed" sang "completed"', "NT-ORD-1007"));
+    await expect(orderService.confirmReceived("o-1")).rejects.toMatchObject({ code: "NT-ORD-1007" });
+  });
+});
+
 describe("orderService.createPayment", () => {
   it("POST /api/payments cho đơn đã pending, PayOS trả link", async () => {
     backend({ "POST /api/payments": { id: "pay-3", payment_url: "https://pay.payos.vn/x" } });
@@ -270,6 +283,7 @@ describe("paymentStatusOf", () => {
   it.each([
     ["paid", "success"],
     ["shipped", "success"],
+    ["completed", "success"],
     ["success", "success"],
     ["cancelled", "failed"],
     ["failed", "failed"],

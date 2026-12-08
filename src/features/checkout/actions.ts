@@ -106,7 +106,7 @@ export async function retryPayment(input: unknown): Promise<ActionResult<{ redir
 
   const order = await orderService.getMine(parsed.data.orderId);
   if (!order) return { ok: false, message: "Không tìm thấy đơn hàng" };
-  if (order.status === "paid" || order.status === "shipped") {
+  if (order.status === "paid" || order.status === "shipped" || order.status === "completed") {
     return { ok: false, message: "Đơn hàng này không cần thanh toán lại" };
   }
   if (order.status !== "pending") {

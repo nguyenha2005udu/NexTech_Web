@@ -5,7 +5,7 @@ import type { CreateReviewInput, Review, ReviewPage } from "./types";
 
 // FDD 2.3 (xem) + 5.2.4 (viết) — Đánh giá sản phẩm, gọi catalog-service qua gateway (NT.CATALOG §1).
 // Xem là công khai (cache như trang sản phẩm ISR). Viết cần đăng nhập: backend tự kiểm người dùng đã mua
-// (đơn `paid`/`shipped`, BR-11) và mỗi người chỉ đánh giá một sản phẩm một lần.
+// (đơn `paid`/`shipped`/`completed`, BR-11) và mỗi người chỉ đánh giá một sản phẩm một lần.
 
 interface RawReview {
   id: string;

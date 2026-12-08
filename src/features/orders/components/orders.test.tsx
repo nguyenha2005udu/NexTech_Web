@@ -1,16 +1,18 @@
 import { screen, waitFor } from "@testing-library/react";
 import type { MyOrderDetail, MyOrderListItem } from "@/entities/order";
 import { renderWithProviders, setupUser } from "@/lib/test-utils";
-import { cancelOrder } from "../actions";
+import { cancelOrder, confirmReceived } from "../actions";
 import { CancelOrderButton } from "./CancelOrderButton";
+import { ConfirmReceivedButton } from "./ConfirmReceivedButton";
 import { OrderDetail } from "./OrderDetail";
 import { OrderList } from "./OrderList";
 import { OrderStatusFilter } from "./OrderStatusFilter";
 
 const refresh = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
-jest.mock("../actions", () => ({ cancelOrder: jest.fn() }));
+jest.mock("../actions", () => ({ cancelOrder: jest.fn(), confirmReceived: jest.fn() }));
 const mockCancel = jest.mocked(cancelOrder);
+const mockConfirm = jest.mocked(confirmReceived);
 
 const ID = "a1b2c3d4-0000-4000-8000-000000000001";
 const makeOrder = (override: Partial<MyOrderDetail> = {}): MyOrderDetail => ({
@@ -113,6 +115,49 @@ describe("OrderDetail", () => {
   it.each(["shipped", "paid", "cancelled"] as const)("đơn %s không có nút Huỷ đơn", (status) => {
     renderWithProviders(<OrderDetail order={makeOrder({ status })} />);
     expect(screen.queryByRole("button", { name: "Huỷ đơn" })).not.toBeInTheDocument();
+  });
+
+  it("đơn đang giao có nút Đã nhận hàng", () => {
+    renderWithProviders(<OrderDetail order={makeOrder({ status: "shipped", payment_status: "success" })} />);
+    expect(screen.getByRole("button", { name: "Đã nhận hàng" })).toBeInTheDocument();
+  });
+
+  it.each(["pending", "paid", "completed", "cancelled"] as const)("đơn %s không có nút Đã nhận hàng", (status) => {
+    renderWithProviders(<OrderDetail order={makeOrder({ status })} />);
+    expect(screen.queryByRole("button", { name: "Đã nhận hàng" })).not.toBeInTheDocument();
+  });
+});
+
+describe("ConfirmReceivedButton", () => {
+  it("không gọi server khi người dùng chọn Để sau", async () => {
+    const user = setupUser();
+    renderWithProviders(<ConfirmReceivedButton orderId={ID} />);
+    await user.click(screen.getByRole("button", { name: "Đã nhận hàng" }));
+    await user.click(await screen.findByRole("button", { name: "Để sau" }));
+    expect(mockConfirm).not.toHaveBeenCalled();
+  });
+
+  it("xác nhận thì gọi server, báo thành công và làm mới trang", async () => {
+    mockConfirm.mockResolvedValue({ ok: true, data: { orderId: ID } });
+    const user = setupUser();
+    renderWithProviders(<ConfirmReceivedButton orderId={ID} />);
+    await user.click(screen.getByRole("button", { name: "Đã nhận hàng" }));
+    const buttons = await screen.findAllByRole("button", { name: "Đã nhận hàng" });
+    await user.click(buttons[buttons.length - 1]!);
+    expect(await screen.findByText("Cảm ơn bạn đã xác nhận nhận hàng")).toBeInTheDocument();
+    expect(mockConfirm).toHaveBeenCalledWith({ orderId: ID });
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("server từ chối thì báo lỗi và vẫn làm mới để hiện trạng thái mới", async () => {
+    mockConfirm.mockResolvedValue({ ok: false, message: 'Không thể chuyển đơn từ "completed" sang "completed"' });
+    const user = setupUser();
+    renderWithProviders(<ConfirmReceivedButton orderId={ID} />);
+    await user.click(screen.getByRole("button", { name: "Đã nhận hàng" }));
+    const buttons = await screen.findAllByRole("button", { name: "Đã nhận hàng" });
+    await user.click(buttons[buttons.length - 1]!);
+    expect(await screen.findByText('Không thể chuyển đơn từ "completed" sang "completed"')).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalled();
   });
 });
 

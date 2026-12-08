@@ -15,7 +15,12 @@ describe("adminNextStatuses", () => {
     expect(adminNextStatuses("paid", null)).toEqual(["shipped", "cancelled"]);
   });
 
-  it.each(["shipped", "cancelled", "processing", "failed"] as const)(
+  it("shipped → chỉ xác nhận thay đã nhận hàng (sổ B47)", () => {
+    expect(adminNextStatuses("shipped", "cod")).toEqual(["completed"]);
+    expect(adminNextStatuses("shipped", "payos")).toEqual(["completed"]);
+  });
+
+  it.each(["completed", "cancelled", "processing", "failed"] as const)(
     "%s → không còn bước nào",
     (status) => {
       expect(adminNextStatuses(status, "cod")).toEqual([]);
@@ -44,10 +49,16 @@ describe("statusChangeWarnings", () => {
   it("pending → cancelled chỉ có câu chung", () => {
     expect(statusChangeWarnings("pending", "cancelled")).toHaveLength(1);
   });
+
+  it("shipped → completed: xác nhận thay khách, không hứa gửi thông báo (backend không phát sự kiện)", () => {
+    expect(statusChangeWarnings("shipped", "completed")).toEqual([
+      'Đổi trạng thái sang "Đã nhận hàng"? Xác nhận thay khách hàng đã nhận được hàng.',
+    ]);
+  });
 });
 
 describe("orderTimeline", () => {
-  const TITLES = ["Chờ xử lý", "Đã thanh toán", "Đang giao"];
+  const TITLES = ["Chờ xử lý", "Đã thanh toán", "Đang giao", "Đã nhận hàng"];
 
   it("pending: đang ở bước 1", () => {
     expect(orderTimeline("pending", null)).toEqual({ current: 0, status: "process", titles: TITLES });
@@ -61,7 +72,7 @@ describe("orderTimeline", () => {
     });
   });
 
-  it("shipped PayOS: xong cả 3 bước", () => {
+  it("shipped PayOS: xong 3 bước, bước 4 chờ", () => {
     expect(orderTimeline("shipped", { method: "payos", status: "success" })).toEqual({
       current: 2,
       status: "finish",
@@ -74,14 +85,24 @@ describe("orderTimeline", () => {
       "Chờ xử lý",
       "Đã thu tiền",
       "Đang giao",
+      "Đã nhận hàng",
     ]);
+  });
+
+  it("completed: xong cả 4 bước; COD giữ nhãn 'Đã thu tiền'", () => {
+    expect(orderTimeline("completed", { method: "payos", status: "success" })).toEqual({
+      current: 3,
+      status: "finish",
+      titles: TITLES,
+    });
+    expect(orderTimeline("completed", { method: "cod", status: "success" }).titles[1]).toBe("Đã thu tiền");
   });
 
   it("huỷ khi chưa thanh toán: lỗi ở bước 2, nhãn 'Đã huỷ'", () => {
     expect(orderTimeline("cancelled", { method: "payos", status: "failed" })).toEqual({
       current: 1,
       status: "error",
-      titles: ["Chờ xử lý", "Đã huỷ", "Đang giao"],
+      titles: ["Chờ xử lý", "Đã huỷ", "Đang giao", "Đã nhận hàng"],
     });
   });
 
@@ -90,13 +111,13 @@ describe("orderTimeline", () => {
       expect(orderTimeline("cancelled", { method: "payos", status })).toEqual({
         current: 2,
         status: "error",
-        titles: ["Chờ xử lý", "Đã thanh toán", "Đã huỷ"],
+        titles: ["Chờ xử lý", "Đã thanh toán", "Đã huỷ", "Đã nhận hàng"],
       });
     }
   });
 
   it("failed: lỗi ở bước 1; processing: chờ ở bước 1 với nhãn trạng thái", () => {
-    expect(orderTimeline("failed", null)).toMatchObject({ current: 0, status: "error", titles: ["Thất bại", "Đã thanh toán", "Đang giao"] });
-    expect(orderTimeline("processing", null)).toMatchObject({ current: 0, status: "wait", titles: ["Đang tạo đơn", "Đã thanh toán", "Đang giao"] });
+    expect(orderTimeline("failed", null)).toMatchObject({ current: 0, status: "error", titles: ["Thất bại", "Đã thanh toán", "Đang giao", "Đã nhận hàng"] });
+    expect(orderTimeline("processing", null)).toMatchObject({ current: 0, status: "wait", titles: ["Đang tạo đơn", "Đã thanh toán", "Đang giao", "Đã nhận hàng"] });
   });
 });
