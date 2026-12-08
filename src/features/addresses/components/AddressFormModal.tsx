@@ -4,6 +4,7 @@
 import { useEffect, useRef, useTransition } from "react";
 import { App, Checkbox, Form, Input, Modal, Select } from "antd";
 import type { Address } from "@/entities/address";
+import type { ActionFailure } from "@/types/action";
 import { zodRule } from "@/lib/zod-rule";
 import { createAddress, updateAddress } from "../actions";
 import { composeAddress, splitAddress } from "../divisions";
@@ -23,9 +24,11 @@ interface Props {
   open: boolean;
   address: Address | null;
   onClose: () => void;
+  /** Lưu thành công (gọi trước `onClose`) — trang đặt hàng dùng để chọn ngay địa chỉ vừa lưu. */
+  onSaved?: (id: string) => void;
 }
 
-export function AddressFormModal({ open, address, onClose }: Props) {
+export function AddressFormModal({ open, address, onClose, onSaved }: Props) {
   const [form] = Form.useForm<FormValues>();
   const pendingWard = useRef<string | undefined>(undefined);
   const [pending, startTransition] = useTransition();
@@ -76,16 +79,27 @@ export function AddressFormModal({ open, address, onClose }: Props) {
       isDefault: values.isDefault,
     };
     startTransition(async () => {
-      const result = address ? await updateAddress(address.id, input) : await createAddress(input);
-      if (result.ok) {
-        message.success(address ? "Đã cập nhật địa chỉ" : "Đã thêm địa chỉ");
-        onClose();
-        return;
+      if (address) {
+        const result = await updateAddress(address.id, input);
+        if (result.ok) return done(address.id);
+        return showError(result);
       }
-      const fields = Object.entries(result.fieldErrors ?? {});
-      if (fields.length) form.setFields(fields.map(([name, errors]) => ({ name: (name === "fullAddress" ? "street" : name) as keyof FormValues, errors: [errors] })));
-      else message.warning(result.message);
+      const result = await createAddress(input);
+      if (result.ok) return done(result.data.id);
+      showError(result);
     });
+  }
+
+  function done(id: string) {
+    message.success(address ? "Đã cập nhật địa chỉ" : "Đã thêm địa chỉ");
+    onSaved?.(id);
+    onClose();
+  }
+
+  function showError(result: ActionFailure) {
+    const fields = Object.entries(result.fieldErrors ?? {});
+    if (fields.length) form.setFields(fields.map(([name, errors]) => ({ name: (name === "fullAddress" ? "street" : name) as keyof FormValues, errors: [errors] })));
+    else message.warning(result.message);
   }
 
   return (

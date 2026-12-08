@@ -23,7 +23,7 @@ const form = { recipientName: "Minh Anh", phoneNumber: "0901234567", fullAddress
 
 beforeEach(() => {
   mockSession.mockResolvedValue(user);
-  svc.create.mockResolvedValue({} as never);
+  svc.create.mockResolvedValue({ id: "a-new" } as never);
   svc.update.mockResolvedValue({} as never);
 });
 afterEach(() => jest.clearAllMocks());
@@ -53,8 +53,8 @@ describe("createAddress", () => {
     expect(svc.create).not.toHaveBeenCalled();
   });
 
-  it("gửi body theo backend và làm mới trang địa chỉ + thanh toán", async () => {
-    expect(await createAddress(form)).toEqual({ ok: true });
+  it("gửi body theo backend, trả id địa chỉ mới và làm mới trang địa chỉ + thanh toán", async () => {
+    expect(await createAddress(form)).toEqual({ ok: true, data: { id: "a-new" } });
     expect(svc.create).toHaveBeenCalledWith({
       recipient_name: "Minh Anh",
       phone_number: "0901234567",

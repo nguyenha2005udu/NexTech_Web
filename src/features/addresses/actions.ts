@@ -18,17 +18,19 @@ function refresh() {
   revalidatePath(routes.checkout);
 }
 
-export async function createAddress(input: unknown): Promise<ActionResult> {
+/** Trả `id` địa chỉ vừa tạo để trang đặt hàng chọn ngay địa chỉ đó. */
+export async function createAddress(input: unknown): Promise<ActionResult<{ id: string }>> {
   await requirePermission("profile:manage");
   const parsed = addressFormSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
+  let id: string;
   try {
-    await addressService.create(toAddressBody(parsed.data));
+    ({ id } = await addressService.create(toAddressBody(parsed.data)));
   } catch (err) {
     return failed(err);
   }
   refresh();
-  return { ok: true };
+  return { ok: true, data: { id } };
 }
 
 export async function updateAddress(id: unknown, input: unknown): Promise<ActionResult> {
