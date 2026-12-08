@@ -10,6 +10,28 @@ import { CheckoutView } from "./CheckoutView";
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 jest.mock("../actions", () => ({ placeOrder: jest.fn() }));
+// Form thêm địa chỉ đã test ở feature addresses; ở đây chỉ cần hợp đồng open/onSaved/onClose.
+// Bấm "Lưu" giả lập lưu thành công địa chỉ có id `mockSavedAddressId`.
+let mockSavedAddressId = "addr-office";
+jest.mock("@/features/addresses", () => ({
+  AddressFormModal: ({ open, onSaved, onClose }: { open: boolean; onSaved?: (id: string) => void; onClose: () => void }) =>
+    open ? (
+      <div role="dialog" aria-label="Thêm địa chỉ">
+        <button
+          type="button"
+          onClick={() => {
+            onSaved?.(mockSavedAddressId);
+            onClose();
+          }}
+        >
+          Lưu
+        </button>
+        <button type="button" onClick={onClose}>
+          Huỷ
+        </button>
+      </div>
+    ) : null,
+}));
 const mockPlaceOrder = jest.mocked(placeOrder);
 
 const home: Address = {
@@ -89,9 +111,10 @@ describe("CheckoutView — hiển thị", () => {
     expect(screen.getByRole("link", { name: "Quay lại giỏ hàng" })).toHaveAttribute("href", "/cart");
   });
 
-  it("chưa có địa chỉ: mời thêm địa chỉ và khoá nút đặt hàng", () => {
+  it("chưa có địa chỉ: mời thêm địa chỉ (nút mở popup, không phải link sang trang khác) và khoá nút đặt hàng", () => {
     renderCheckout({ addresses: [] });
-    expect(screen.getByRole("link", { name: "Thêm địa chỉ" })).toHaveAttribute("href", "/account/addresses");
+    expect(screen.queryByRole("link", { name: "Thêm địa chỉ" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Thêm địa chỉ" })).toBeInTheDocument();
     expect(summary().getByRole("button", { name: /Đặt hàng/ })).toBeDisabled();
   });
 
@@ -110,6 +133,46 @@ describe("CheckoutView — hộp thoại", () => {
     await user.click(within(dialog).getByRole("radio", { name: /Văn phòng/ }));
     await user.click(within(dialog).getByRole("button", { name: "Dùng địa chỉ này" }));
     expect(await screen.findByText("45 Điện Biên Phủ")).toBeInTheDocument();
+  });
+
+  it("chưa có địa chỉ: 'Thêm địa chỉ' mở popup, Lưu xong đóng popup và dùng luôn địa chỉ mới", async () => {
+    mockSavedAddressId = "addr-office";
+    const { user, rerender } = renderCheckout({ addresses: [] });
+    await user.click(screen.getByRole("button", { name: "Thêm địa chỉ" }));
+    const form = await screen.findByRole("dialog", { name: "Thêm địa chỉ" });
+    await user.click(within(form).getByRole("button", { name: "Lưu" }));
+    expect(screen.queryByRole("dialog", { name: "Thêm địa chỉ" })).not.toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+
+    // Server Action revalidate /checkout → trang nhận danh sách địa chỉ mới.
+    rerender(<CheckoutView addresses={[office]} coupons={coupons} buyNow={null} />);
+    expect(screen.getByText(office.full_address)).toBeInTheDocument();
+    expect(summary().getByRole("button", { name: /Đặt hàng/ })).toBeEnabled();
+  });
+
+  it("trong hộp 'Chọn địa chỉ', 'Thêm địa chỉ' chuyển sang popup thêm; Lưu xong quay về trang đặt hàng với địa chỉ mới", async () => {
+    mockSavedAddressId = "addr-office";
+    const { user } = renderCheckout();
+    await user.click(screen.getByRole("button", { name: "Đổi địa chỉ" }));
+    const picker = await screen.findByRole("dialog", { name: "Chọn địa chỉ giao hàng" });
+    await user.click(within(picker).getByRole("button", { name: "Thêm địa chỉ" }));
+
+    const form = await screen.findByRole("dialog", { name: "Thêm địa chỉ" });
+    await user.click(within(form).getByRole("button", { name: "Lưu" }));
+
+    expect(screen.queryByRole("dialog", { name: "Thêm địa chỉ" })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Chọn địa chỉ giao hàng" })).not.toBeInTheDocument());
+    expect(screen.getByText(office.full_address)).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("huỷ popup thêm địa chỉ thì giữ nguyên địa chỉ đang dùng", async () => {
+    const { user } = renderCheckout();
+    await user.click(screen.getByRole("button", { name: "Đổi địa chỉ" }));
+    const picker = await screen.findByRole("dialog", { name: "Chọn địa chỉ giao hàng" });
+    await user.click(within(picker).getByRole("button", { name: "Thêm địa chỉ" }));
+    await user.click(within(await screen.findByRole("dialog", { name: "Thêm địa chỉ" })).getByRole("button", { name: "Huỷ" }));
+    expect(screen.getByText(home.full_address)).toBeInTheDocument();
   });
 
   it("bấm Huỷ thì không đổi địa chỉ, mở lại hộp bắt đầu từ địa chỉ đang dùng", async () => {

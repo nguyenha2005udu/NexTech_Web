@@ -13,6 +13,7 @@ import { routes } from "@/config/routes";
 import type { Address } from "@/entities/address";
 import type { Coupon } from "@/entities/coupon";
 import type { PaymentMethod } from "@/entities/transaction";
+import { AddressFormModal } from "@/features/addresses";
 import { removeItem, selectCartHydrated, selectSelectedItems } from "@/features/cart";
 import { formatVND } from "@/lib/format";
 import { baseApi } from "@/lib/api/baseApi";
@@ -44,7 +45,8 @@ export function CheckoutView({ addresses, coupons, buyNow }: Props) {
   const [addressId, setAddressId] = useState<string | null>(addresses[0]?.id ?? null);
   const [couponCodes, setCouponCodes] = useState<string[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
-  const [picker, setPicker] = useState<"address" | "coupon" | null>(null);
+  // "address-form": popup thêm địa chỉ ngay trên trang đặt hàng (không sang /account/addresses).
+  const [picker, setPicker] = useState<"address" | "address-form" | "coupon" | null>(null);
   const [submitting, startSubmit] = useTransition();
 
   const lines: CheckoutLine[] = buyNow ? [buyNow] : cartLines;
@@ -113,9 +115,9 @@ export function CheckoutView({ addresses, coupons, buyNow }: Props) {
           ) : (
             <p className={styles.muted}>
               Bạn chưa có địa chỉ giao hàng.{" "}
-              <Link href={routes.addresses} className={styles.link}>
+              <Button type="link" onClick={() => setPicker("address-form")} className={styles.inlineLink}>
                 Thêm địa chỉ
-              </Link>
+              </Button>
             </p>
           )}
         </section>
@@ -197,6 +199,15 @@ export function CheckoutView({ addresses, coupons, buyNow }: Props) {
         addresses={addresses}
         selectedId={addressId}
         onSelect={setAddressId}
+        onClose={() => setPicker(null)}
+        onAdd={() => setPicker("address-form")}
+      />
+      {/* Lưu xong: chọn luôn địa chỉ mới, đóng popup, quay về trang đặt hàng. Server Action đã revalidate /checkout
+          nên danh sách `addresses` có địa chỉ mới. */}
+      <AddressFormModal
+        open={picker === "address-form"}
+        address={null}
+        onSaved={setAddressId}
         onClose={() => setPicker(null)}
       />
       <CouponPicker
