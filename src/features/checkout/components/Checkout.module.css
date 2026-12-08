@@ -284,3 +284,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Nút dạng link nằm giữa câu ("Bạn chưa có địa chỉ… Thêm địa chỉ") */
+.inlineLink {
+  height: auto;
+  padding: 0;
+  font-weight: 800;
+  text-decoration: underline;
+}

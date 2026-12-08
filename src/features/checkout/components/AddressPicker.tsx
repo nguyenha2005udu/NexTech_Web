@@ -2,10 +2,8 @@
 
 // FDD 4.2.1 — Hộp "Chọn địa chỉ giao hàng" (Figma 03.05). Chọn trong hộp chỉ là nháp, bấm "Dùng địa chỉ này" mới áp.
 import { useState } from "react";
-import Link from "next/link";
 import { Button, Modal, Radio } from "antd";
 import { PlusIcon } from "@/components/ui/icons";
-import { routes } from "@/config/routes";
 import type { Address } from "@/entities/address";
 import styles from "./Checkout.module.css";
 
@@ -15,9 +13,11 @@ type Props = {
   selectedId: string | null;
   onSelect: (id: string) => void;
   onClose: () => void;
+  /** "Thêm địa chỉ" — trang đặt hàng mở popup thêm địa chỉ thay vì chuyển trang. */
+  onAdd: () => void;
 };
 
-export function AddressPicker({ open, addresses, selectedId, onSelect, onClose }: Props) {
+export function AddressPicker({ open, addresses, selectedId, onSelect, onClose, onAdd }: Props) {
   const [draft, setDraft] = useState(selectedId);
   const [wasOpen, setWasOpen] = useState(open);
   // Mở hộp → bắt đầu nháp từ địa chỉ đang dùng. Đặt lại ngay khi `open` đổi (không đợi hiệu ứng mở xong,
@@ -62,9 +62,9 @@ export function AddressPicker({ open, addresses, selectedId, onSelect, onClose }
         ))}
       </Radio.Group>
       <p className={styles.summaryNote}>
-        <Link href={routes.addresses} className={styles.link}>
-          <PlusIcon size={14} /> Thêm địa chỉ
-        </Link>
+        <Button type="link" icon={<PlusIcon size={14} />} onClick={onAdd} className={styles.inlineLink}>
+          Thêm địa chỉ
+        </Button>
       </p>
     </Modal>
   );
