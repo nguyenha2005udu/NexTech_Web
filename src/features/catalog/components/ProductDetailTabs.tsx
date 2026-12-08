@@ -1,8 +1,10 @@
 "use client";
 
 // FDD 2.3 — Tab Thông số / Mô tả / Đánh giá (Figma 01.05)
+// Phải là Client Component: cú pháp <Tabs.List> là truy cập thuộc tính, không đi qua được ranh giới
+// server → client. Khối đánh giá (Server Component) vẫn render ở server, đi vào qua prop `reviews`.
 import type { ReactNode } from "react";
-import { Tabs } from "antd";
+import { Tabs } from "@/components/ui/Tabs";
 import type { ProductSpec } from "@/entities/product";
 import styles from "./ProductDetail.module.css";
 
@@ -30,31 +32,31 @@ export function ProductDetailTabs({ specs, description, reviewCount, reviews }: 
 
   return (
     <section className={styles.tabsCard} aria-label="Thông tin chi tiết">
-      <Tabs
-        defaultActiveKey="specs"
-        items={[
-          {
-            key: "specs",
-            label: "Thông số kỹ thuật",
-            children: (
-              <div className={styles.tabColumns}>
-                {specTable}
-                <div>{reviews}</div>
-              </div>
-            ),
-          },
-          {
-            key: "description",
-            label: "Mô tả",
-            children: description ? (
-              <p className={styles.description}>{description}</p>
-            ) : (
-              <p className={styles.emptyTab}>Nội dung mô tả đang được cập nhật.</p>
-            ),
-          },
-          { key: "reviews", label: `Đánh giá (${reviewCount})`, children: reviews },
-        ]}
-      />
+      <Tabs defaultValue="specs">
+        <Tabs.List label="Thông tin chi tiết sản phẩm">
+          <Tabs.Tab value="specs">Thông số kỹ thuật</Tabs.Tab>
+          <Tabs.Tab value="description">Mô tả</Tabs.Tab>
+          <Tabs.Tab value="reviews">{`Đánh giá (${reviewCount})`}</Tabs.Tab>
+        </Tabs.List>
+
+        <Tabs.Panel value="specs">
+          <div className={styles.tabColumns}>
+            {specTable}
+            <div>{reviews}</div>
+          </div>
+        </Tabs.Panel>
+
+        {/* forceMount: mô tả có sẵn trong HTML để công cụ tìm kiếm đọc được dù tab chưa mở */}
+        <Tabs.Panel value="description" forceMount>
+          {description ? (
+            <p className={styles.description}>{description}</p>
+          ) : (
+            <p className={styles.emptyTab}>Nội dung mô tả đang được cập nhật.</p>
+          )}
+        </Tabs.Panel>
+
+        <Tabs.Panel value="reviews">{reviews}</Tabs.Panel>
+      </Tabs>
     </section>
   );
 }
