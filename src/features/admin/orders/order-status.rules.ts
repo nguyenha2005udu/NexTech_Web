@@ -24,15 +24,27 @@ export function adminNextStatuses(status: OrderStatus, method: PaymentMethod | n
   }
 }
 
-/** Các câu cảnh báo hiện trong Alert khi admin chọn trạng thái mới (§2.4). */
-export function statusChangeWarnings(from: OrderStatus, to: AdminTargetStatus): string[] {
+/**
+ * Các câu cảnh báo hiện trong Alert khi admin chọn trạng thái mới (§2.4).
+ * Backend sổ B48: `shipped` là đang giao, chưa thu tiền COD; giao dịch COD đang chờ được ghi nhận khi đơn sang
+ * `completed` (người mua hoặc admin xác nhận đã nhận hàng).
+ */
+export function statusChangeWarnings(
+  from: OrderStatus,
+  to: AdminTargetStatus,
+  method: PaymentMethod | null,
+): string[] {
   // Backend không phát sự kiện khi đơn sang `completed` (sổ B47) nên khách không nhận thông báo.
   if (to === "completed") {
-    return [`Đổi trạng thái sang "${orderStatusMeta(to).label}"? Xác nhận thay khách hàng đã nhận được hàng.`];
+    const lines = [`Đổi trạng thái sang "${orderStatusMeta(to).label}"? Xác nhận thay khách hàng đã nhận được hàng.`];
+    if (method === "cod") lines.push("Giao dịch COD đang chờ sẽ được ghi nhận đã thu tiền.");
+    return lines;
   }
   const lines = [`Đổi trạng thái sang "${orderStatusMeta(to).label}"? Khách hàng sẽ nhận được thông báo.`];
   if (from === "paid" && to === "cancelled") lines.push("Đơn đã thanh toán — cần hoàn tiền thủ công cho khách.");
-  if (from === "pending" && to === "shipped") lines.push("Giao dịch COD sẽ được ghi nhận đã thu tiền.");
+  if (from === "pending" && to === "shipped" && method === "cod") {
+    lines.push(`Chưa ghi nhận thu tiền COD: giao dịch được ghi nhận khi đơn sang "${orderStatusMeta("completed").label}".`);
+  }
   return lines;
 }
 
@@ -48,9 +60,13 @@ export interface OrderTimeline {
 
 const BASE_TITLES = ["Chờ xử lý", "Đã thanh toán", "Đang giao", "Đã nhận hàng"] as const;
 
+const codStepTitle = (status: AdminOrderPayment["status"]) =>
+  status === "success" ? "Đã thu tiền" : "Thu tiền khi nhận hàng";
+
 /**
  * Tiến trình 4 bước Chờ xử lý → Đã thanh toán → Đang giao → Đã nhận hàng (bước 4 thêm theo sổ B47).
- * - COD giao rồi: bước 2 đổi nhãn "Đã thu tiền".
+ * - COD: bước 2 nhãn "Đã thu tiền" khi giao dịch đã `success` (backend sổ B48: ghi nhận khi đơn `completed`, hoặc
+ *   admin xác nhận thu ở màn Thanh toán); chưa thu (đang giao) thì nhãn "Thu tiền khi nhận hàng".
  * - Đã huỷ: bước kế tiếp bước đã đạt thành lỗi, nhãn "Đã huỷ". Đơn có giao dịch thành công / đã hoàn tiền
  *   coi như đã qua bước 2 [Inference — tài liệu chỉ ghi "bước đang dừng"].
  * - `failed` / `processing` (trạng thái của saga, mockup không vẽ): dừng ở bước 1 [Inference].
@@ -66,10 +82,10 @@ export function orderTimeline(
     case "paid":
       return { current: 1, status: "finish", titles };
     case "shipped":
-      if (payment?.method === "cod") titles[1] = "Đã thu tiền";
+      if (payment?.method === "cod") titles[1] = codStepTitle(payment.status);
       return { current: 2, status: "finish", titles };
     case "completed":
-      if (payment?.method === "cod") titles[1] = "Đã thu tiền";
+      if (payment?.method === "cod") titles[1] = codStepTitle(payment.status);
       return { current: 3, status: "finish", titles };
     case "cancelled": {
       const wasPaid = payment?.status === "success" || payment?.status === "refunded";
