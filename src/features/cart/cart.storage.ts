@@ -1,4 +1,5 @@
-// FDD 4.1 — Giỏ của khách lưu ở localStorage (giả định kỹ thuật #2). Đăng nhập thì gộp lên server (cart.sync, sau).
+// FDD 4.1 — Giỏ lưu ở localStorage (giả định kỹ thuật #2). Đăng nhập thì gộp lên giỏ server (cart.sync.ts,
+// CartServerSync); từ đó bản ở máy là bản sao của giỏ server, `CART_OWNER_KEY` ghi bản sao đó của ai.
 // Dữ liệu localStorage do người dùng sửa được / có thể là bản cũ → validate bằng zod, bỏ dòng hỏng.
 import { z } from "zod";
 import { MAX_QUANTITY_PER_ITEM, type CartItem } from "./model/cartSlice";
@@ -54,6 +55,26 @@ export function saveCart(storage: Storage, items: CartItem[]): void {
   try {
     if (items.length) storage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     else storage.removeItem(CART_STORAGE_KEY);
+  } catch {
+    // không làm gì
+  }
+}
+
+/** id người dùng mà giỏ trên máy đang là bản sao giỏ server. Không có → giỏ của khách. */
+export const CART_OWNER_KEY = "nextech:cart:owner";
+
+export function loadCartOwner(storage: Storage): string | null {
+  try {
+    return storage.getItem(CART_OWNER_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCartOwner(storage: Storage, userId: string | null): void {
+  try {
+    if (userId) storage.setItem(CART_OWNER_KEY, userId);
+    else storage.removeItem(CART_OWNER_KEY);
   } catch {
     // không làm gì
   }

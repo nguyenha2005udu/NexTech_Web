@@ -1,5 +1,5 @@
 import { makeCartItem } from "@/lib/test-utils";
-import { CART_STORAGE_KEY, loadCart, saveCart } from "./cart.storage";
+import { CART_OWNER_KEY, CART_STORAGE_KEY, loadCart, loadCartOwner, saveCart, saveCartOwner } from "./cart.storage";
 
 describe("cart.storage", () => {
   beforeEach(() => window.localStorage.clear());
@@ -57,5 +57,36 @@ describe("cart.storage", () => {
     } as unknown as Storage;
     expect(loadCart(blocked)).toEqual([]);
     expect(() => saveCart(blocked, [makeCartItem()])).not.toThrow();
+  });
+});
+
+describe("chủ giỏ (cart owner)", () => {
+  beforeEach(() => window.localStorage.clear());
+
+  it("chưa ghi → giỏ của khách (null)", () => {
+    expect(loadCartOwner(window.localStorage)).toBeNull();
+  });
+
+  it("ghi rồi đọc lại đúng id người dùng; ghi null thì xoá khoá", () => {
+    saveCartOwner(window.localStorage, "u-1");
+    expect(loadCartOwner(window.localStorage)).toBe("u-1");
+    saveCartOwner(window.localStorage, null);
+    expect(window.localStorage.getItem(CART_OWNER_KEY)).toBeNull();
+  });
+
+  it("trình duyệt chặn storage → coi như khách, không ném lỗi", () => {
+    const blocked = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("blocked");
+      },
+      removeItem: () => {
+        throw new Error("blocked");
+      },
+    } as unknown as Storage;
+    expect(loadCartOwner(blocked)).toBeNull();
+    expect(() => saveCartOwner(blocked, "u-1")).not.toThrow();
   });
 });
