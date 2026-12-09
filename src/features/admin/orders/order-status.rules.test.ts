@@ -30,28 +30,39 @@ describe("adminNextStatuses", () => {
 
 describe("statusChangeWarnings", () => {
   it("câu chung theo đúng mockup", () => {
-    expect(statusChangeWarnings("paid", "shipped")).toEqual([
+    expect(statusChangeWarnings("paid", "shipped", null)).toEqual([
       'Đổi trạng thái sang "Đang giao"? Khách hàng sẽ nhận được thông báo.',
     ]);
   });
 
   it("paid → cancelled nhắc hoàn tiền thủ công", () => {
-    expect(statusChangeWarnings("paid", "cancelled")).toEqual([
+    expect(statusChangeWarnings("paid", "cancelled", null)).toEqual([
       'Đổi trạng thái sang "Đã huỷ"? Khách hàng sẽ nhận được thông báo.',
       "Đơn đã thanh toán — cần hoàn tiền thủ công cho khách.",
     ]);
   });
 
-  it("pending → shipped (COD) nhắc ghi nhận đã thu tiền", () => {
-    expect(statusChangeWarnings("pending", "shipped")[1]).toBe("Giao dịch COD sẽ được ghi nhận đã thu tiền.");
+  // Backend sổ B48: đang giao chưa thu tiền COD; giao dịch COD ghi nhận khi đơn sang "Đã nhận hàng"
+  it("pending → shipped (COD) nhắc chưa ghi nhận thu tiền", () => {
+    expect(statusChangeWarnings("pending", "shipped", "cod")).toEqual([
+      'Đổi trạng thái sang "Đang giao"? Khách hàng sẽ nhận được thông báo.',
+      "Chưa ghi nhận thu tiền COD: giao dịch được ghi nhận khi đơn sang \"Đã nhận hàng\".",
+    ]);
+  });
+
+  it("shipped → completed (COD) nhắc ghi nhận đã thu tiền", () => {
+    expect(statusChangeWarnings("shipped", "completed", "cod")).toEqual([
+      'Đổi trạng thái sang "Đã nhận hàng"? Xác nhận thay khách hàng đã nhận được hàng.',
+      "Giao dịch COD đang chờ sẽ được ghi nhận đã thu tiền.",
+    ]);
   });
 
   it("pending → cancelled chỉ có câu chung", () => {
-    expect(statusChangeWarnings("pending", "cancelled")).toHaveLength(1);
+    expect(statusChangeWarnings("pending", "cancelled", null)).toHaveLength(1);
   });
 
-  it("shipped → completed: xác nhận thay khách, không hứa gửi thông báo (backend không phát sự kiện)", () => {
-    expect(statusChangeWarnings("shipped", "completed")).toEqual([
+  it("shipped → completed (PayOS): xác nhận thay khách, không hứa gửi thông báo (backend không phát sự kiện)", () => {
+    expect(statusChangeWarnings("shipped", "completed", "payos")).toEqual([
       'Đổi trạng thái sang "Đã nhận hàng"? Xác nhận thay khách hàng đã nhận được hàng.',
     ]);
   });
@@ -80,13 +91,18 @@ describe("orderTimeline", () => {
     });
   });
 
-  it("shipped COD: bước 2 đổi nhãn 'Đã thu tiền'", () => {
-    expect(orderTimeline("shipped", { method: "cod", status: "success" }).titles).toEqual([
+  // Backend sổ B48: đơn COD đang giao còn giao dịch pending
+  it("shipped COD chưa thu: bước 2 nhãn 'Thu tiền khi nhận hàng'", () => {
+    expect(orderTimeline("shipped", { method: "cod", status: "pending" }).titles).toEqual([
       "Chờ xử lý",
-      "Đã thu tiền",
+      "Thu tiền khi nhận hàng",
       "Đang giao",
       "Đã nhận hàng",
     ]);
+  });
+
+  it("shipped COD admin đã xác nhận thu (confirm-cod): bước 2 nhãn 'Đã thu tiền'", () => {
+    expect(orderTimeline("shipped", { method: "cod", status: "success" }).titles[1]).toBe("Đã thu tiền");
   });
 
   it("completed: xong cả 4 bước; COD giữ nhãn 'Đã thu tiền'", () => {

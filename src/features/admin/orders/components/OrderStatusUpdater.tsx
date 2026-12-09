@@ -56,7 +56,7 @@ export function OrderStatusUpdater({ orderId, status, paymentMethod }: Readonly<
         <Alert
           type="warning"
           showIcon
-          title={statusChangeWarnings(status, target).map((line) => (
+          title={statusChangeWarnings(status, target, paymentMethod).map((line) => (
             <p key={line} className={styles.alertLine}>
               {line}
             </p>
