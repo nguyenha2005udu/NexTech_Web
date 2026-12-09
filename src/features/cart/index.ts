@@ -28,6 +28,7 @@ export {
 export { getCartSnapshots } from "./actions";
 export { CART_STORAGE_KEY, loadCart, saveCart } from "./cart.storage";
 export { CartPersistence } from "./components/CartPersistence";
+export { CartServerSync } from "./components/CartServerSync";
 export { PurchaseActions } from "./components/PurchaseActions";
 export { CartBadge } from "./components/CartBadge";
 export { CartPage } from "./components/CartPage";
