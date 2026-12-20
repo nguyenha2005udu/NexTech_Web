@@ -20,7 +20,7 @@
   padding: 0 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   color: #ffffff;
-  font-family: var(--font-heading), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.3px;

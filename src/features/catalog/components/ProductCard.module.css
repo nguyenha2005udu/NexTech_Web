@@ -139,7 +139,7 @@
 .price {
   margin-top: auto;
   padding-top: 4px;
-  font-family: var(--font-heading), var(--font-body), sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   font-size: 18px;
   font-weight: 800;

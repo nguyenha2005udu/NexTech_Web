@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>A10 · Admin · Đơn hàng – Drawer chi tiết (FDD 8.2.2–8.2.3)</title><link rel="stylesheet" href="wf.css"></head>
+<body data-shell="admin" data-url="/admin/orders?view=55AA66BB" data-active="Đơn hàng">
+<main>
+<div class="toolbar"><div class="input search">Tìm theo tên khách...</div><div class="select">Tất cả trạng thái</div></div>
+<div class="box" style="padding:10px"><table class="tbl"><tr><th>MÃ ĐƠN</th><th>KHÁCH HÀNG</th><th>SỐ SP</th><th>TỔNG TIỀN</th><th>TRẠNG THÁI</th><th>NGÀY ĐẶT</th><th class="r">THAO TÁC</th></tr>
+<tr><td>#A1B2C3D4</td><td>Nguyễn Minh Anh<div class="small mut">minhanh@gmail.com</div></td><td>2</td><td>15.990.000 ₫</td><td><span class="tag gold">Chờ xử lý</span></td><td>12/12/2026 09:15</td><td class="r link">Xem</td></tr>
+<tr><td>#9F8E7D6C</td><td>Trần Quốc Bảo<div class="small mut">bao.tq@gmail.com</div></td><td>1</td><td>2.190.000 ₫</td><td><span class="tag blue">Đã thanh toán</span></td><td>12/12/2026 08:40</td><td class="r link">Xem</td></tr>
+<tr><td>#55AA66BB</td><td>Lê Thu Hà<div class="small mut">ha.le@gmail.com</div></td><td>3</td><td>26.490.000 ₫</td><td><span class="tag cyan">Đang giao</span></td><td>11/12/2026 21:02</td><td class="r link">Xem</td></tr>
+<tr><td>#1234ABCD</td><td>Phạm Đức Long<div class="small mut">long.pd@gmail.com</div></td><td>1</td><td>8.490.000 ₫</td><td><span class="tag green">Đã nhận hàng</span></td><td>11/12/2026 17:30</td><td class="r link">Xem</td></tr>
+<tr><td>#C0FFEE11</td><td>Vũ Ngọc Mai<div class="small mut">mai.vn@gmail.com</div></td><td>1</td><td>2.390.000 ₫</td><td><span class="tag red">Đã huỷ</span></td><td>10/12/2026 14:12</td><td class="r link">Xem</td></tr>
+</table><div class="tfoot"><span>1.284 đơn hàng</span><div class="pager"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>…</span><span>65</span><span>›</span></div></div></div>
+<div class="note">Lọc trạng thái: Tất cả trạng thái · Chờ xử lý · Đã thanh toán · Đang giao · Đã nhận hàng · Đã huỷ</div>
+</main>
+<div class="overlay-abs drawer"><div class="modal" style="width:420px"><div class="hd">Đơn #55AA66BB <span>✕</span></div><div class="bd" style="gap:8px">
+<div class="b small mut">Khách hàng</div><div class="b">Lê Thu Hà</div><div class="mut small">ha.le@gmail.com</div><hr class="d">
+<div class="b small mut">Người nhận</div><div>Lê Thu Hà · 0901234567</div><div class="mut small">12 Nguyễn Trãi, Phường Bến Thành, TP. Hồ Chí Minh</div><hr class="d">
+<div class="b small mut">Sản phẩm</div>
+<div class="row c"><div class="img" style="width:40px;min-height:40px"></div><div class="f1">MacBook Air M3 13"<div class="small mut">26.490.000 ₫ × 1</div></div><span>26.490.000 ₫</span></div>
+<div class="row c"><div class="img" style="width:40px;min-height:40px"></div><div class="f1">Chuột Logitech MX Master 3S<div class="small mut">2.390.000 ₫ × 1</div></div><span>2.390.000 ₫</span></div><hr class="d">
+<div class="b small mut">Tóm tắt thanh toán</div>
+<div class="kv"><span>Tạm tính</span><span>28.880.000 ₫</span></div><div class="kv"><span>Phí vận chuyển</span><span>Miễn phí</span></div><div class="kv"><span>Giảm giá</span><span style="color:#d64545">−2.390.000 ₫</span></div><div class="kv"><span>Phương thức</span><span>Chuyển khoản / PayOS</span></div>
+<div class="kv b" style="font-size:18px;border-top:2px solid #333;padding-top:6px"><span>Tổng cộng</span><span>26.490.000 ₫</span></div><div class="kv"><span>Trạng thái</span><span class="tag cyan">Đang giao</span></div><div class="kv"><span>Ngày đặt</span><span>11/12/2026 21:02</span></div><hr class="d">
+<div class="b small mut">Tiến trình đơn hàng</div>
+<div class="steps small"><div class="st done"><i>✓</i></div><div class="bar"></div><div class="st done"><i>✓</i></div><div class="bar"></div><div class="st on"><i>3</i></div><div class="bar"></div><div class="st"><i>4</i></div></div>
+<div class="row small" style="justify-content:space-between"><span>Chờ xử lý</span><span>Đã thanh toán</span><span>Đang giao</span><span>Đã nhận hàng</span></div>
+<div class="field mt-s"><label>Cập nhật trạng thái</label><div class="select val">Đã nhận hàng</div></div>
+<div class="note" style="background:#fff7e0">⚠ Đổi trạng thái sang "Đã nhận hàng"? Khách hàng sẽ nhận được thông báo.</div>
+<span class="btn pri blk">Lưu trạng thái</span>
+<div class="hint">COD: bước 2 ghi "Thu tiền khi nhận hàng"/"Đã thu tiền" · Đơn huỷ: bước dừng tô đỏ "Đã huỷ" · Trạng thái cuối: "Đơn đã ở trạng thái cuối" · Không có nút xác nhận COD ở đây (nằm ở Thanh toán)</div>
+</div></div></div>
+
+<script src="shell.js"></script><script src="wf.js"></script></body></html>

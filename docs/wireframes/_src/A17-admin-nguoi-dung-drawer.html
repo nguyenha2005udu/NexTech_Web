@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>A17 · Admin · Người dùng – Drawer chi tiết</title><link rel="stylesheet" href="wf.css"></head>
+<body data-shell="admin" data-url="/admin/users?view=7A8B9C0D" data-active="Người dùng">
+<main>
+<div class="toolbar"><div class="input search">Tìm tên, email, SĐT...</div><div class="select">Tất cả vai trò</div><div class="select">Tất cả trạng thái</div></div>
+<div class="box" style="padding:10px"><table class="tbl"><tr><th>NGƯỜI DÙNG</th><th>SỐ ĐIỆN THOẠI</th><th>VAI TRÒ</th><th>TRẠNG THÁI</th><th>NGÀY TẠO</th><th class="r">THAO TÁC</th></tr>
+<tr><td><div class="row c gap-s"><span class="avatar">A</span><div>Admin NexTech <span class="mut">(Bạn)</span><div class="small mut">admin@nextech.vn</div></div></div></td><td>—</td><td><span class="tag blue">Quản trị</span></td><td><span class="tag green">Hoạt động</span></td><td>01/09/2026</td><td class="r"></td></tr>
+<tr><td><div class="row c gap-s"><span class="avatar">A</span><div>Nguyễn Minh Anh<div class="small mut">minhanh@gmail.com</div></div></div></td><td>0901234567</td><td><span class="tag gray">Khách hàng</span></td><td><span class="tag green">Hoạt động</span></td><td>12/10/2026</td><td class="r"><span class="link">Xem</span> &nbsp;<span style="color:#d64545">Khoá</span></td></tr>
+<tr><td><div class="row c gap-s"><span class="avatar">B</span><div>Trần Quốc Bảo<div class="small mut">bao.tq@gmail.com</div></div></div></td><td>0912345678</td><td><span class="tag gray">Khách hàng</span></td><td><span class="tag green">Hoạt động</span></td><td>15/10/2026</td><td class="r"><span class="link">Xem</span> &nbsp;<span style="color:#d64545">Khoá</span></td></tr>
+<tr><td><div class="row c gap-s"><span class="avatar">H</span><div>Lê Thu Hà<div class="small mut">ha.le@gmail.com</div></div></div></td><td>—</td><td><span class="tag gray">Khách hàng</span></td><td><span class="tag red">Bị khoá</span></td><td>20/10/2026</td><td class="r"><span class="link">Xem</span> &nbsp;<span class="link">Mở khoá</span></td></tr>
+</table><div class="tfoot"><span>356 người dùng</span><div class="pager"><span>‹</span><span class="on">1</span><span>2</span><span>…</span><span>18</span><span>›</span></div></div></div>
+<div class="row"><div class="note f2"><b>Popconfirm "Khoá"</b>Khoá tài khoản &lt;tên&gt;? — Người dùng sẽ bị đăng xuất trong tối đa 15 phút và không đăng nhập lại được. [Khoá] [Huỷ]</div><div class="note f1"><b>Popconfirm "Mở khoá"</b>Mở khoá tài khoản &lt;tên&gt;? [Mở khoá]</div></div>
+</main>
+<div class="overlay-abs drawer"><div class="modal" style="width:440px"><div class="hd">Người dùng: Nguyễn Minh Anh <span>✕</span></div><div class="bd" style="gap:8px">
+<div class="row c"><span class="avatar" style="width:56px;height:56px;font-size:20px">A</span><div><div class="big">Nguyễn Minh Anh</div><div class="mut">minhanh@gmail.com</div></div></div>
+<h3 class="mt-s">Tài khoản</h3>
+<div class="kv"><span class="mut">Mã người dùng</span><span>#7A8B9C0D</span></div>
+<div class="kv"><span class="mut">Số điện thoại</span><span>0901234567</span></div>
+<div class="kv c"><span class="mut">Vai trò</span><div class="select val" style="width:150px">Khách hàng</div></div>
+<div class="kv"><span class="mut">Trạng thái</span><span><span class="tag green">Hoạt động</span> <span class="btn sm dng">Khoá tài khoản</span></span></div>
+<div class="kv"><span class="mut">Ngày tạo</span><span>12/10/2026</span></div>
+<h3 class="mt-s">Hồ sơ mua sắm</h3>
+<div class="kv"><span class="mut">Nhóm khách hàng</span><span>Tân sinh viên đại học</span></div>
+<div class="kv"><span class="mut">Nghề nghiệp</span><span>Công nghệ thông tin</span></div>
+<div class="kv"><span class="mut">Độ tuổi</span><span>18-22</span></div>
+<div class="kv"><span class="mut">Sở thích</span><span><span class="tag gray">Gaming</span> <span class="tag gray">Lập trình</span></span></div>
+<div class="note">Đổi vai trò → hộp xác nhận: "Cấp quyền Quản trị cho X?" (Người này sẽ vào được toàn bộ khu quản trị.) [Cấp quyền] / "Gỡ quyền Quản trị của X?" [Gỡ quyền].<br>Xem chính mình: vai trò là Tag, ẩn nút khoá, kèm dòng "Không thể tự đổi vai trò hoặc khoá tài khoản của mình."<br>Chưa có hồ sơ: "Người dùng chưa khai báo hồ sơ mua sắm".</div>
+</div></div></div>
+
+<script src="shell.js"></script><script src="wf.js"></script></body></html>

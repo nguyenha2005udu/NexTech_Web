@@ -1,6 +1,4 @@
 :root {
-  --font-heading: var(--font-body);
-
   --c-ink: #1a1a2e;
   --c-ink-muted: #4b5565;
   --c-primary: #c2410c;
@@ -92,13 +90,21 @@ body {
 }
 
 body {
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   color: var(--c-ink);
   background: var(--c-page);
   -webkit-font-smoothing: antialiased;
   caret-color: var(--c-primary);
   accent-color: var(--c-primary);
   transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Trình duyệt không cho ô nhập/nút kế thừa font → ép theo font chung của trang. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 ::selection {
@@ -110,7 +116,7 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--font-heading), var(--font-body), sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   color: var(--c-ink);
   text-wrap: balance;
 }
