@@ -5,27 +5,244 @@
   z-index: 50;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   border: 1px solid var(--c-primary);
-  background: var(--c-primary);
+  background: linear-gradient(135deg, #f26d21 0%, var(--c-primary) 60%, var(--c-primary-text) 100%);
   color: #fff;
-  box-shadow: 0 3px 12px rgba(15, 21, 38, 0.16);
+  box-shadow: 0 6px 18px rgba(194, 65, 12, 0.35);
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .launcher:hover {
-  background: var(--c-primary-text);
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 10px 24px rgba(194, 65, 12, 0.45);
+}
+
+/* Vòng sáng lan ra quanh nút khi chat đang đóng */
+.pulse::before,
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 2px solid var(--c-primary);
+  pointer-events: none;
+  animation: ring 2.4s ease-out infinite;
+}
+
+.pulse::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* Con bot: lơ lửng, đầu nghiêng khi rê chuột, mắt chớp + đảo, đèn ăng-ten nhấp nháy */
+.bot {
+  overflow: visible;
+  animation: bot-float 2.4s ease-in-out infinite;
+}
+
+.launcher:hover .bot {
+  animation: bot-wiggle 0.6s ease-in-out;
+}
+
+.antenna {
+  fill: #fde047;
+  animation: antenna-glow 1.2s ease-in-out infinite;
+}
+
+.eyes {
+  animation: eyes-look 5s ease-in-out infinite;
+}
+
+.eye {
+  fill: #5eead4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eye-blink 4s infinite;
+}
+
+@keyframes bot-float {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes bot-wiggle {
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes antenna-glow {
+  50% {
+    fill: #ffffff;
+    filter: drop-shadow(0 0 3px #fde047);
+  }
+}
+
+@keyframes eyes-look {
+  0%,
+  35%,
+  100% {
+    transform: translateX(0);
+  }
+  45%,
+  55% {
+    transform: translateX(-1.4px);
+  }
+  65%,
+  75% {
+    transform: translateX(1.4px);
+  }
+}
+
+@keyframes eye-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Bong bóng chữ chạy bên trái nút */
+.hint {
+  position: fixed;
+  right: 94px;
+  bottom: 30px;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: min(280px, calc(100vw - 112px));
+  padding: 8px 6px 8px 14px;
+  border: 1px solid var(--c-primary-soft-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-lg);
+  animation: hint-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* Đuôi bong bóng chỉ về nút */
+.hint::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: 12px;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid var(--c-primary-soft-border);
+  border-right: 1px solid var(--c-primary-soft-border);
+  background: var(--c-surface);
+  transform: rotate(45deg);
+}
+
+.hintBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hintTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--c-primary-text);
+}
+
+.hintDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+
+.hintText {
+  min-height: 1.4em; /* giữ chiều cao khi chữ đang xoá hết, tránh giật layout */
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--c-ink);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--c-primary);
+  animation: blink 0.9s steps(1) infinite;
+}
+
+.hintClose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--c-ink-muted);
+  cursor: pointer;
+}
+
+.hintClose:hover {
+  background: var(--c-surface-muted);
+  color: var(--c-ink);
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px) scale(0.92);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 /* Thẻ chat nổi, nằm ngay trên nút */
 .panel {
   position: fixed;
   right: 24px;
-  bottom: 82px;
+  bottom: 94px;
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -42,15 +259,32 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panel,
+  .hint {
     animation: none;
+  }
+
+  .pulse::before,
+  .pulse::after,
+  .caret,
+  .bot,
+  .launcher:hover .bot,
+  .antenna,
+  .eyes,
+  .eye {
+    animation: none;
+  }
+
+  .pulse::before,
+  .pulse::after {
+    opacity: 0;
   }
 }
 
 @media (max-width: 520px) {
   .panel {
     right: 16px;
-    bottom: 74px;
+    bottom: 84px;
     left: 16px;
     width: auto;
   }
@@ -58,5 +292,15 @@
   .launcher {
     right: 16px;
     bottom: 16px;
+  }
+
+  .hint {
+    right: 84px;
+    bottom: 22px;
+    max-width: calc(100vw - 100px);
+  }
+
+  .hintText {
+    font-size: 13px;
   }
 }
