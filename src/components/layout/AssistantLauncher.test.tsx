@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { usePathname } from "next/navigation";
 import { AssistantLauncher } from "./AssistantLauncher";
@@ -19,8 +19,50 @@ jest.mock("@/features/assistant", () => ({
 const mockedPathname = jest.mocked(usePathname);
 
 describe("AssistantLauncher", () => {
-  beforeEach(() => mockedPathname.mockReturnValue("/products/sp-1"));
+  beforeEach(() => {
+    mockedPathname.mockReturnValue("/products/sp-1");
+    sessionStorage.clear();
+  });
   afterEach(() => jest.clearAllMocks());
+
+  describe("bong bóng chữ chạy", () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it("hiện lời mời cạnh nút sau một lúc", () => {
+      render(<AssistantLauncher />);
+      expect(screen.queryByText("Trợ lý AI NexTech")).not.toBeInTheDocument();
+
+      act(() => jest.advanceTimersByTime(1200));
+
+      expect(screen.getByText("Trợ lý AI NexTech")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Ẩn lời mời trợ lý AI" })).toBeInTheDocument();
+    });
+
+    it("bấm ẩn thì bong bóng biến mất và không hiện lại trong phiên", async () => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      const { unmount } = render(<AssistantLauncher />);
+      act(() => jest.advanceTimersByTime(1200));
+
+      await user.click(screen.getByRole("button", { name: "Ẩn lời mời trợ lý AI" }));
+      expect(screen.queryByText("Trợ lý AI NexTech")).not.toBeInTheDocument();
+
+      unmount();
+      render(<AssistantLauncher />);
+      act(() => jest.advanceTimersByTime(5000));
+      expect(screen.queryByText("Trợ lý AI NexTech")).not.toBeInTheDocument();
+    });
+
+    it("mở chat thì bong bóng ẩn", async () => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      render(<AssistantLauncher />);
+      act(() => jest.advanceTimersByTime(1200));
+
+      await user.click(screen.getByRole("button", { name: "Hỏi trợ lý AI" }));
+
+      expect(screen.queryByText("Trợ lý AI NexTech")).not.toBeInTheDocument();
+    });
+  });
 
   it("bấm nút mở thẻ chat ngay trên trang hiện tại", async () => {
     const user = userEvent.setup();
