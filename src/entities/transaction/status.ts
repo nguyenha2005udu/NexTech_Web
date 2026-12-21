@@ -4,7 +4,7 @@ import type { PaymentMethod, PaymentStatus } from "./types";
 export const PAYMENT_STATUS_META: Record<PaymentStatus, { label: string; color: string }> = {
   success: { label: "Thành công", color: "green" },
   pending: { label: "Chờ thanh toán", color: "orange" },
-  failed: { label: "Đã huỷ", color: "default" }, // ✅Q-T4 — backend gọi là failed
+  failed: { label: "Thanh toán thất bại", color: "default" }, // Thay "Đã huỷ" của Q-T4: trùng nhãn đơn `cancelled`
   refunded: { label: "Đã hoàn tiền", color: "purple" },
 };
 

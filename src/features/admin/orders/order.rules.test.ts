@@ -45,7 +45,7 @@ describe("parseOrderView", () => {
 describe("ORDER_STATUS_OPTIONS", () => {
   it("4 trạng thái của mockup + 'Đã nhận hàng' theo đúng thứ tự", () => {
     expect(ORDER_STATUS_OPTIONS.map((o) => o.label)).toEqual([
-      "Chờ xử lý",
+      "Chờ xác nhận",
       "Đã thanh toán",
       "Đang giao",
       "Đã nhận hàng",

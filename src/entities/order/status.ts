@@ -11,13 +11,14 @@ export interface OrderStatusMeta {
 
 /** Thứ tự khai báo = thứ tự hiển thị. `completed` thêm theo backend sổ B47 (người mua bấm "Đã nhận hàng"). */
 export const ORDER_STATUS_META: Record<OrderStatus, OrderStatusMeta> = {
-  pending: { label: "Chờ xử lý", color: "orange", barColor: "#faad14" },
+  pending: { label: "Chờ xác nhận", color: "orange", barColor: "#faad14" },
   paid: { label: "Đã thanh toán", color: "blue", barColor: "#1677ff" },
+  // `shipped`: đã bàn giao vận chuyển, đơn ĐANG GIAO (chưa nhận). Tên mã giữ từ be/ cũ (khi đó là trạng thái cuối).
   shipped: { label: "Đang giao", color: "cyan", barColor: "#13c2c2" },
   completed: { label: "Đã nhận hàng", color: "green", barColor: "#52c41a" },
   cancelled: { label: "Đã huỷ", color: "red", barColor: "#f5222d" },
   processing: { label: "Đang tạo đơn", color: "default", barColor: "#8c8c8c" },
-  failed: { label: "Thất bại", color: "default", barColor: "#595959" },
+  failed: { label: "Đặt hàng thất bại", color: "default", barColor: "#595959" },
   success: { label: "Hoàn tất", color: "green", barColor: "#52c41a" },
 };
 

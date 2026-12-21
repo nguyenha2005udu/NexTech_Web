@@ -58,13 +58,13 @@ export interface OrderTimeline {
   titles: [string, string, string, string];
 }
 
-const BASE_TITLES = ["Chờ xử lý", "Đã thanh toán", "Đang giao", "Đã nhận hàng"] as const;
+const BASE_TITLES = ["Chờ xác nhận", "Đã thanh toán", "Đang giao", "Đã nhận hàng"] as const;
 
 const codStepTitle = (status: AdminOrderPayment["status"]) =>
   status === "success" ? "Đã thu tiền" : "Thu tiền khi nhận hàng";
 
 /**
- * Tiến trình 4 bước Chờ xử lý → Đã thanh toán → Đang giao → Đã nhận hàng (bước 4 thêm theo sổ B47).
+ * Tiến trình 4 bước Chờ xác nhận → Đã thanh toán → Đang giao → Đã nhận hàng (bước 4 thêm theo sổ B47).
  * - COD: bước 2 nhãn "Đã thu tiền" khi giao dịch đã `success` (backend sổ B48: ghi nhận khi đơn `completed`, hoặc
  *   admin xác nhận thu ở màn Thanh toán); chưa thu (đang giao) thì nhãn "Thu tiền khi nhận hàng".
  * - Đã huỷ: bước kế tiếp bước đã đạt thành lỗi, nhãn "Đã huỷ". Đơn có giao dịch thành công / đã hoàn tiền
@@ -94,7 +94,7 @@ export function orderTimeline(
       return { current, status: "error", titles };
     }
     case "failed":
-      titles[0] = "Thất bại";
+      titles[0] = orderStatusMeta("failed").label;
       return { current: 0, status: "error", titles };
     default:
       titles[0] = orderStatusMeta(status).label;

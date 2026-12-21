@@ -67,14 +67,14 @@ describe("TransactionTable", () => {
     expect(screen.getAllByRole("button", { name: /^Xem giao dịch/ })).toHaveLength(4);
   });
 
-  it("failed → 'Đã huỷ'; refunded → 'Đã hoàn tiền'; pending → 'Chờ thanh toán'; COD tag", () => {
+  it("failed → 'Thanh toán thất bại'; refunded → 'Đã hoàn tiền'; pending → 'Chờ thanh toán'; COD tag", () => {
     const items = [
       makePayment({ id: "f0000001-0000-4000-8000-000000000001", status: "failed", method: "cod" }),
       makePayment({ id: "f0000002-0000-4000-8000-000000000002", status: "refunded" }),
       makePayment({ id: "f0000003-0000-4000-8000-000000000003", status: "pending", method: "payos" }),
     ];
     renderWithAntd(<TransactionTable items={items} total={3} page={1} pageSize={20} />);
-    expect(within(rowOf("PAY-F0000001")).getByText("Đã huỷ")).toBeInTheDocument();
+    expect(within(rowOf("PAY-F0000001")).getByText("Thanh toán thất bại")).toBeInTheDocument();
     expect(within(rowOf("PAY-F0000001")).getByText("COD")).toBeInTheDocument();
     expect(within(rowOf("PAY-F0000002")).getByText("Đã hoàn tiền")).toBeInTheDocument();
     expect(within(rowOf("PAY-F0000003")).getByText("Chờ thanh toán")).toBeInTheDocument();
@@ -127,11 +127,11 @@ describe("TransactionToolbar", () => {
     expect(replace).toHaveBeenCalledWith("/admin/transactions?method=cod", { scroll: false });
   });
 
-  it("chọn trạng thái 'Đã huỷ' → ?status=failed", async () => {
+  it("chọn trạng thái 'Thanh toán thất bại' → ?status=failed", async () => {
     const user = setupUser();
     renderWithAntd(<TransactionToolbar />);
     await user.click(screen.getByRole("combobox", { name: "Lọc trạng thái" }));
-    await user.click(await screen.findByTitle("Đã huỷ"));
+    await user.click(await screen.findByTitle("Thanh toán thất bại"));
     expect(replace).toHaveBeenCalledWith("/admin/transactions?status=failed", { scroll: false });
   });
 

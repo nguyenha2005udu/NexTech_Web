@@ -1,8 +1,8 @@
 import { isPaymentMethod, isPaymentStatus, paymentMethodMeta, paymentStatusMeta } from "./status";
 
 describe("transaction status", () => {
-  it("failed hiện 'Đã huỷ' xám (✅Q-T4)", () => {
-    expect(paymentStatusMeta("failed")).toEqual({ label: "Đã huỷ", color: "default" });
+  it("failed hiện 'Thanh toán thất bại' xám", () => {
+    expect(paymentStatusMeta("failed")).toEqual({ label: "Thanh toán thất bại", color: "default" });
   });
 
   it("trạng thái lạ → 'Không xác định'", () => {
