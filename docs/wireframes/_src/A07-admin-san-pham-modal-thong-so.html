@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>A · Admin · Sản phẩm – Sửa sản phẩm</title><link rel="stylesheet" href="wf.css"></head>
+<body data-shell="admin" data-url="/admin/products?modal=edit&id=…" data-active="Sản phẩm">
+<main>
+<div class="toolbar"><div class="input search">Tìm sản phẩm...</div><div class="select">Tất cả danh mục</div><div class="select">Tất cả thương hiệu</div><span class="btn pri ml-auto">+ Thêm sản phẩm</span></div>
+<div class="box" style="padding:10px"><table class="tbl"><tr><th>ẢNH</th><th>TÊN</th><th>THƯƠNG HIỆU</th><th>DANH MỤC</th><th>GIÁ ⇅</th><th>RATING ⇣</th><th>TỒN KHO</th><th>TRẠNG THÁI</th><th class="r">THAO TÁC</th></tr>
+<tr><td><div class="img" style="width:32px;min-height:32px"></div></td><td>Laptop Dell Inspiron 15</td><td>Dell</td><td class="mut">Laptop</td><td>15.990.000 ₫</td><td>★ 4,7</td><td>24</td><td><span class="tag green">Đang bán</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span style="color:#d64545">Xoá</span></td></tr>
+<tr><td><div class="img" style="width:32px;min-height:32px"></div></td><td>MacBook Air M3 13"</td><td>Apple</td><td class="mut">Laptop</td><td>26.490.000 ₫</td><td>★ 4,9</td><td style="color:#d64545">3</td><td><span class="tag green">Đang bán</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span style="color:#d64545">Xoá</span></td></tr>
+<tr><td><div class="img" style="width:32px;min-height:32px"></div></td><td>Màn hình LG 27" 4K</td><td>LG</td><td class="mut">Màn hình</td><td>8.490.000 ₫</td><td>★ 4,5</td><td style="color:#d64545">Hết hàng</td><td><span class="tag green">Đang bán</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span style="color:#d64545">Xoá</span></td></tr>
+<tr><td><div style="width:32px;height:32px;background:#ddd;border:2px solid #333;border-radius:4px"></div></td><td>Bàn phím cơ Keychron K2</td><td>Keychron</td><td class="mut">Phụ kiện</td><td>2.190.000 ₫</td><td>—</td><td>58</td><td><span class="tag gray">Ngừng bán</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span style="color:#d64545">Xoá</span></td></tr>
+<tr><td><div class="img" style="width:32px;min-height:32px"></div></td><td>Chuột Logitech MX Master 3S</td><td>Logitech</td><td class="mut">—</td><td>2.390.000 ₫</td><td>★ 4,8</td><td>112</td><td><span class="tag green">Đang bán</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span style="color:#d64545">Xoá</span></td></tr>
+</table><div class="tfoot"><span>161 sản phẩm</span><div class="pager"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>…</span><span>9</span><span>›</span></div><div class="select" style="width:140px">20 / trang</div></div></div>
+<div class="row"><div class="note f1"><b>Tồn kho</b>1–5 hiện chữ đỏ · ≤ 0 hiện đỏ "Hết hàng"</div><div class="note f2"><b>Popconfirm "Xoá"</b>Xoá sản phẩm “X”? — Ảnh của sản phẩm cũng bị xoá, không hoàn tác được. [Xoá] [Huỷ]</div></div>
+</main>
+<div class="overlay-abs"><div class="modal" style="width:600px"><div class="hd">Sửa sản phẩm <span>✕</span></div><div class="bd">
+<div class="tabs"><span>Thông tin cơ bản</span>
+<span>Ảnh</span>
+<span class="on">Thông số</span>
+<span>Tags</span></div>
+
+<div class="row b small"><span class="f2">Tên thông số</span><span class="f2">Giá trị</span><span class="f1">Đơn vị</span><span style="width:90px"></span></div>
+<div class="row c"><div class="input val f2">CPU</div><div class="input val f2">Core i5-1335U</div><div class="input f1"></div><span style="width:90px" class="small"><span class="mut">Lưu</span> · <span style="color:#d64545">Xoá</span></span></div>
+<div class="row c"><div class="input val f2">RAM</div><div class="input val f2">16</div><div class="input val f1">GB</div><span style="width:90px" class="small"><span class="link">Lưu</span> · <span style="color:#d64545">Xoá</span></span></div>
+<div class="row c"><div class="input val f2">Màn hình</div><div class="input val f2">15.6</div><div class="input val f1">inch</div><span style="width:90px" class="small"><span class="mut">Lưu</span> · <span style="color:#d64545">Xoá</span></span></div>
+<hr class="d"><div class="row c"><div class="input f2">VD: RAM</div><div class="input f2">VD: 16</div><div class="input f1">GB</div><span class="btn sm">+ Thêm thông số</span></div>
+<div class="hint">"Lưu" mờ cho tới khi sửa dòng · "Xoá" → Popconfirm "Xoá thông số “X”?" · Chưa có: "Chưa có thông số nào."</div></div><div class="ft"><span class="btn">Đóng</span></div></div></div>
+
+<script src="shell.js"></script><script src="wf.js"></script></body></html>

@@ -27,7 +27,7 @@
 }
 
 .slogan {
-  font-family: var(--font-heading), sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 44px;
   font-weight: 800;
   line-height: 49px;

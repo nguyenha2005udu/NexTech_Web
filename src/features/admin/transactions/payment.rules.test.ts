@@ -73,7 +73,7 @@ describe("hằng & link", () => {
     expect(PAYMENT_STATUS_OPTIONS.map((o) => o.label)).toEqual([
       "Thành công",
       "Chờ thanh toán",
-      "Đã huỷ",
+      "Thanh toán thất bại",
       "Đã hoàn tiền",
     ]);
   });

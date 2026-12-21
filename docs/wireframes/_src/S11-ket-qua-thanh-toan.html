@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>S11 · Kết quả thanh toán (FDD 5.1.2) · SSR</title><link rel="stylesheet" href="wf.css"></head>
+<body data-shell="store" data-url="/checkout/result?orderCode=…" data-user="1">
+<main class="container"><div class="crumb">Đặt hàng / Kết quả thanh toán</div>
+<div class="box center col" style="max-width:560px;margin:10px auto;align-items:center;padding:28px">
+<div style="width:70px;height:70px;border:3px solid #333;border-radius:50%;background:#d7f2e1;display:flex;align-items:center;justify-content:center;font-size:32px">✓</div>
+<h1>Thanh toán thành công</h1><div class="mut">NexTech đã xác nhận thanh toán cho đơn #A1B2C3D4.</div>
+<div class="w100" style="text-align:left"><div class="kv"><span class="mut">Mã đơn hàng</span><b>#A1B2C3D4</b></div><div class="kv"><span class="mut">Số tiền</span><b>18.693.000 ₫</b></div><div class="kv"><span class="mut">Phương thức</span><b>PayOS / VietQR</b></div></div>
+<div class="row"><span class="btn pri">→ Xem đơn hàng</span><span class="link">Tiếp tục mua sắm</span></div></div>
+<h3 class="mt">Các trạng thái khác của cùng trang</h3>
+<div class="grid g4 mt-s small">
+<div class="box"><div class="state-label">cod_placed ✓</div><b>Đã đặt hàng</b><div class="mut">Bạn thanh toán {total} khi nhận đơn {code}.</div></div>
+<div class="box"><div class="state-label">pending 🕒</div><b>Đang xác nhận thanh toán</b><div class="mut">NexTech đang kiểm tra giao dịch. Bạn có thể xem trạng thái mới nhất trong Chi tiết đơn hàng.</div></div>
+<div class="box"><div class="state-label">failed ✕</div><b>Thanh toán chưa hoàn tất</b><div class="mut">Giao dịch chưa được xác nhận. Bạn có thể kiểm tra trạng thái đơn hàng.</div><div class="mt-s"><span class="btn sm">Thanh toán lại</span> / <span class="btn sm">Đặt lại</span></div></div>
+<div class="box"><div class="state-label">processing 🕒</div><b>Đơn hàng đang được xử lý</b><div class="mut">NexTech đang giữ hàng và xác nhận đơn {code}. Trang sẽ tự cập nhật khi xong.</div><div class="mt-s"><i>Đang cập nhật trạng thái đơn hàng…</i></div></div></div>
+<div class="note mt">Trạng thái lấy từ backend theo orderCode, không tin ?status trên URL PayOS.</div></main>
+
+<script src="shell.js"></script><script src="wf.js"></script></body></html>

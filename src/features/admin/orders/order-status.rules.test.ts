@@ -69,7 +69,7 @@ describe("statusChangeWarnings", () => {
 });
 
 describe("orderTimeline", () => {
-  const TITLES = ["Chờ xử lý", "Đã thanh toán", "Đang giao", "Đã nhận hàng"];
+  const TITLES = ["Chờ xác nhận", "Đã thanh toán", "Đang giao", "Đã nhận hàng"];
 
   it("pending: đang ở bước 1", () => {
     expect(orderTimeline("pending", null)).toEqual({ current: 0, status: "process", titles: TITLES });
@@ -94,7 +94,7 @@ describe("orderTimeline", () => {
   // Backend sổ B48: đơn COD đang giao còn giao dịch pending
   it("shipped COD chưa thu: bước 2 nhãn 'Thu tiền khi nhận hàng'", () => {
     expect(orderTimeline("shipped", { method: "cod", status: "pending" }).titles).toEqual([
-      "Chờ xử lý",
+      "Chờ xác nhận",
       "Thu tiền khi nhận hàng",
       "Đang giao",
       "Đã nhận hàng",
@@ -118,7 +118,7 @@ describe("orderTimeline", () => {
     expect(orderTimeline("cancelled", { method: "payos", status: "failed" })).toEqual({
       current: 1,
       status: "error",
-      titles: ["Chờ xử lý", "Đã huỷ", "Đang giao", "Đã nhận hàng"],
+      titles: ["Chờ xác nhận", "Đã huỷ", "Đang giao", "Đã nhận hàng"],
     });
   });
 
@@ -127,13 +127,13 @@ describe("orderTimeline", () => {
       expect(orderTimeline("cancelled", { method: "payos", status })).toEqual({
         current: 2,
         status: "error",
-        titles: ["Chờ xử lý", "Đã thanh toán", "Đã huỷ", "Đã nhận hàng"],
+        titles: ["Chờ xác nhận", "Đã thanh toán", "Đã huỷ", "Đã nhận hàng"],
       });
     }
   });
 
   it("failed: lỗi ở bước 1; processing: chờ ở bước 1 với nhãn trạng thái", () => {
-    expect(orderTimeline("failed", null)).toMatchObject({ current: 0, status: "error", titles: ["Thất bại", "Đã thanh toán", "Đang giao", "Đã nhận hàng"] });
+    expect(orderTimeline("failed", null)).toMatchObject({ current: 0, status: "error", titles: ["Đặt hàng thất bại", "Đã thanh toán", "Đang giao", "Đã nhận hàng"] });
     expect(orderTimeline("processing", null)).toMatchObject({ current: 0, status: "wait", titles: ["Đang tạo đơn", "Đã thanh toán", "Đang giao", "Đã nhận hàng"] });
   });
 });

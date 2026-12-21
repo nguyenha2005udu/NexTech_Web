@@ -1,4 +1,5 @@
 // Đơn hàng — design/admin/04 §4. 7 giá trị `status` của order-service (đã bỏ `simulated_success` của `be/` cũ).
+// `shipped`: đã bàn giao vận chuyển, đơn đang giao, chưa nhận (tên giữ từ be/ cũ, khi đó là trạng thái cuối).
 // `completed`: người mua đã nhận hàng, chỉ đến từ `shipped` (backend sổ B47, NT.ORDER v1.11).
 import type { PaymentMethod, PaymentStatus } from "@/entities/transaction";
 

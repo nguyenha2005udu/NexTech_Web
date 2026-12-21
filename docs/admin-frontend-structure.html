@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexTech Web: sơ đồ thư mục frontend admin</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --text: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+    --folder: #1e3a8a; --hover: #eef2ff;
+    --b-route: #0369a1; --b-client: #b45309; --b-action: #7c3aed; --b-test: #047857; --b-css: #be185d; --b-rule: #374151;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 24px 32px 12px; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  header p { margin: 0; color: var(--muted); }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 32px; position: sticky; top: 0; background: var(--bg); z-index: 2; border-bottom: 1px solid var(--line); }
+  .bar input[type=search] { flex: 1 1 260px; max-width: 420px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  .bar button { padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; cursor: pointer; font: inherit; }
+  .bar button:hover { background: var(--hover); }
+  .bar label { color: var(--muted); user-select: none; }
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 32px 0; }
+  main { padding: 16px 32px 48px; }
+  .section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 20px; overflow: hidden; }
+  .section > h2 { margin: 0; padding: 12px 16px; font-size: 15px; background: #f9fafb; border-bottom: 1px solid var(--line); }
+  .section > h2 small { color: var(--muted); font-weight: normal; margin-left: 8px; }
+  .row { display: grid; grid-template-columns: minmax(300px, 40%) 1fr; border-bottom: 1px solid #f1f2f4; }
+  .row:hover { background: var(--hover); }
+  .name { padding: 6px 12px; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .desc { padding: 6px 12px; color: #374151; }
+  .folder > .row .name { color: var(--folder); font-weight: 600; cursor: pointer; }
+  .folder > .row .name::before { content: "▾ "; display: inline-block; width: 1em; }
+  .folder.closed > .row .name::before { content: "▸ "; }
+  .folder.closed > .children { display: none; }
+  .file > .row .name::before { content: "· "; color: #9ca3af; display: inline-block; width: 1em; }
+  .badge { display: inline-block; font: 600 11px/1 system-ui, sans-serif; padding: 3px 6px; border-radius: 4px; color: #fff; margin-left: 6px; vertical-align: 1px; }
+  .badge.route { background: var(--b-route); } .badge.client { background: var(--b-client); }
+  .badge.action { background: var(--b-action); } .badge.test { background: var(--b-test); }
+  .badge.css { background: var(--b-css); } .badge.rule { background: var(--b-rule); }
+  body.hide-tests .is-test { display: none; }
+  .hidden { display: none !important; }
+  mark { background: #fde68a; padding: 0; }
+  footer { padding: 0 32px 32px; color: var(--muted); font-size: 12px; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } .desc { padding-top: 0; padding-left: 36px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sơ đồ thư mục frontend khu quản trị (admin)</h1>
+  <p>Repo <code>NexTech_Web</code>, nhánh <code>feat/orders-confirm-received</code>. Mô tả lấy từ comment đầu file và các hàm được export.</p>
+</header>
+
+<div class="legend">
+  <span class="badge route">Route</span> trang/file đặc biệt của Next.js
+  <span class="badge client">Client</span> có <code>'use client'</code>
+  <span class="badge action">Server Action</span> có <code>'use server'</code>
+  <span class="badge rule">Logic thuần</span> không gọi API, không có UI
+  <span class="badge css">CSS</span> CSS Module
+  <span class="badge test">Test</span> Jest/RTL
+</div>
+
+<div class="bar">
+  <input type="search" id="q" placeholder="Lọc theo tên file hoặc mô tả…">
+  <button id="expand">Mở hết</button>
+  <button id="collapse">Thu gọn</button>
+  <label><input type="checkbox" id="tests" checked> Hiện file test</label>
+  <span id="count"></span>
+</div>
+
+<main id="root"></main>
+
+<footer>Badge "Client" chỉ gắn cho file có dòng <code>'use client'</code> ở đầu. Component không có dòng này nhưng được import từ Client Component (ví dụ <code>OrderTimeline</code>, <code>UserAvatar</code>) vẫn chạy ở client.</footer>
+
+<script>
+// [tên, mô tả, loại?, con?]  loại: route | client | action | rule | css | test
+const T = (name, target) => [name, `Test Jest cho ${target}.`, "test"];
+
+const SECTIONS = [
+  {
+    title: "1. Route khu quản trị", sub: "src/app/admin (+ trang 403)",
+    tree: [
+      ["src/app/admin/", "Tầng route: mỗi page lấy dữ liệu ở server rồi ghép component từ features/admin. URL có tiền tố /admin.", null, [
+        ["layout.tsx", "Layout khu admin: kiểm quyền lớp 2 (requirePermission) rồi bọc trang con trong AdminShell (sidebar + header).", "route"],
+        ["page.tsx", "FDD 8.1 Tổng quan (SSR): gọi loadDashboard(năm hiện tại) và render DashboardView.", "route"],
+        ["loading.tsx", "Skeleton chờ chung cho mọi trang admin (thanh công cụ + bảng). Server Component.", "route"],
+        ["error.tsx", "Màn lỗi khi tải trang admin, có nút thử lại (Next 16 dùng prop retry thay reset).", "client"],
+        ["categories/", "FDD 7.1", null, [
+          ["page.tsx", "Quản lý danh mục (SSR): danh sách theo ?q=&status=&page=, mở Modal thêm/sửa theo ?modal=&id=.", "route"],
+        ]],
+        ["products/", "FDD 7.2", null, [
+          ["page.tsx", "Quản lý sản phẩm & tồn kho (SSR): lọc ?q&category&brand&sort&page&size, Modal ?modal=create | edit&id=.", "route"],
+        ]],
+        ["orders/", "FDD 8.2.1–8.2.3", null, [
+          ["page.tsx", "Quản lý đơn hàng (SSR): danh sách theo ?q=&status=&page=, Drawer chi tiết theo ?view=<orderId>.", "route"],
+        ]],
+        ["transactions/", "FDD 8.2.4–8.2.6", null, [
+          ["page.tsx", "Quản lý thanh toán (SSR): lọc ?method=&status=&page=, Drawer chi tiết ?view=<paymentId>, nút xác nhận COD.", "route"],
+        ]],
+        ["coupons/", "FDD 8.3", null, [
+          ["page.tsx", "Mã giảm giá (SSR): danh sách theo ?q=&status=&page=, Modal thêm/sửa theo ?modal=&id=.", "route"],
+        ]],
+        ["users/", "FDD 8.4", null, [
+          ["page.tsx", "Quản lý người dùng (SSR): lọc ?q=&role=&status=&page=, Drawer ?view=<userId>; khoá/đổi vai trò qua Server Action.", "route"],
+        ]],
+      ]],
+      ["src/app/403/", "Trang báo thiếu quyền.", null, [
+        ["page.tsx", "Trang 403: requirePermission() redirect về đây khi user thường vào /admin.", "route"],
+      ]],
+    ],
+  },
+  {
+    title: "2. Chức năng quản trị", sub: "src/features/admin: một thư mục = một nhóm FDD, chỉ dùng trong app/admin",
+    tree: [
+      ["src/features/admin/", "Chứa UI, Server Action, zod schema và logic thuần của từng màn admin. Nơi khác chỉ import qua index.ts.", null, [
+        ["dashboard/", "FDD 8.1 Tổng quan: số liệu, doanh thu theo tháng, đơn theo trạng thái, đơn mới nhất.", null, [
+          ["index.ts", "Public API: DashboardView, loadDashboard, toMonthlyBars, toStatusBreakdown, currentYearInVietnam."],
+          ["load-dashboard.ts", "Gọi song song các nguồn (overview, revenue, đơn mới nhất). Nguồn nào lỗi thì thay bằng dữ liệu rỗng và đánh dấu, phần còn lại vẫn hiện."],
+          ["revenue.ts", "Đổi dữ liệu doanh thu thành 12 cột theo tháng; lấy năm hiện tại theo giờ Việt Nam.", "rule"],
+          ["status-breakdown.ts", "Đổi số đơn theo trạng thái thành các dòng hiển thị (nhãn, màu, tỉ lệ).", "rule"],
+          T("load-dashboard.test.ts", "load-dashboard.ts"),
+          T("revenue.test.ts", "revenue.ts"),
+          T("status-breakdown.test.ts", "status-breakdown.ts"),
+          ["components/", "", null, [
+            ["DashboardView.tsx", "Bố cục màn Tổng quan: ghép StatCards, RevenueChart, OrderStatusBreakdown, LatestOrdersTable. Server Component."],
+            ["StatCards.tsx", "4 thẻ số liệu tổng (doanh thu, đơn, sản phẩm…), không có dòng tăng trưởng. Server Component."],
+            ["RevenueChart.tsx", "Biểu đồ cột doanh thu theo tháng, vẽ bằng CSS, không dùng thư viện chart."],
+            ["OrderStatusBreakdown.tsx", "Khối \"Đơn theo trạng thái\" với thanh tiến độ cho từng trạng thái."],
+            ["LatestOrdersTable.tsx", "Bảng 5 đơn mới nhất; bấm dòng mở /admin/orders?view=<id>.", "client"],
+            ["dashboard.module.css", "Style màn Tổng quan.", "css"],
+            T("DashboardView.test.tsx", "DashboardView"),
+          ]],
+        ]],
+        ["categories/", "FDD 7.1 Danh mục: thêm, sửa, ẩn (xoá mềm), hiện lại, xoá vĩnh viễn.", null, [
+          ["index.ts", "Public API: CategoryToolbar, CategoryTable, CategoryEditor và các hàm đọc URL."],
+          ["actions.ts", "saveCategory, hideCategory, showCategory, deleteCategory: requirePermission → zod → apiFetch → revalidatePath.", "action"],
+          ["schemas.ts", "zod form danh mục (tên, icon, thứ tự, ngành học) khớp CreateCategoryDto; dùng cho cả antd Form và Server Action."],
+          ["category.rules.ts", "Đọc tham số danh sách/modal từ URL, tính thứ tự mặc định cho danh mục mới, nhận biết icon là ảnh.", "rule"],
+          T("actions.test.ts", "actions.ts"),
+          T("schemas.test.ts", "schemas.ts"),
+          T("category.rules.test.ts", "category.rules.ts"),
+          ["components/", "", null, [
+            ["CategoryToolbar.tsx", "Ô tìm theo tên, lọc trạng thái, nút Thêm; giá trị lọc ghi lên URL.", "client"],
+            ["CategoryTable.tsx", "Bảng danh mục có phân trang; nút Sửa / Ẩn, danh mục đã ẩn có Hiện và Xoá vĩnh viễn.", "client"],
+            ["CategoryFormModal.tsx", "Modal form Thêm/Sửa danh mục: chỉ hiển thị và validate.", "client"],
+            ["CategoryEditor.tsx", "Nối Modal với Server Action và URL: Lưu → saveCategory → đóng modal (bỏ ?modal).", "client"],
+            ["categories.module.css", "Style màn danh mục.", "css"],
+            T("CategoryTable.test.tsx", "CategoryTable"),
+            T("CategoryEditor.test.tsx", "CategoryEditor"),
+          ]],
+        ]],
+        ["products/", "FDD 7.2 Sản phẩm & tồn kho: CRUD, ảnh, thông số, tag.", null, [
+          ["index.ts", "Public API: ProductToolbar, ProductTable, ProductEditor và các hàm đọc URL."],
+          ["actions.ts", "saveProduct, deleteProduct, thêm/xoá/đặt ảnh chính, thêm/sửa/xoá thông số. Mỗi action: requirePermission → zod → apiFetch → revalidatePath.", "action"],
+          ["schemas.ts", "zod form sản phẩm (tên, danh mục, thương hiệu, giá, mô tả, tồn kho, thông số) khớp DTO catalog-service."],
+          ["product.rules.ts", "Mức tồn kho (hết / thấp ≤ 5 / đủ), cỡ trang 20/50/100, đổi sort của bảng sang ?sort=, đọc tham số URL.", "rule"],
+          T("actions.test.ts", "actions.ts"),
+          T("schemas.test.ts", "schemas.ts"),
+          T("product.rules.test.ts", "product.rules.ts"),
+          ["components/", "", null, [
+            ["ProductToolbar.tsx", "Ô tìm, lọc danh mục, lọc thương hiệu, nút Thêm.", "client"],
+            ["ProductTable.tsx", "Bảng sản phẩm header dính; sort giá/rating phía server, cột tồn kho tô đỏ khi thấp, Xoá là xoá cứng.", "client"],
+            ["ProductEditor.tsx", "Modal Thêm/Sửa 4 tab. Thêm: tạo xong chuyển sang ?modal=edit&id= để thêm ảnh/thông số/tag.", "client"],
+            ["ProductBasicTab.tsx", "Tab \"Thông tin cơ bản\": form tên, danh mục, giá, tồn kho, mô tả (chỉ hiển thị + validate).", "client"],
+            ["ImageUploader.tsx", "Tab \"Ảnh\": tải file hoặc dán URL, đặt ảnh chính, xoá; mỗi thao tác gọi API ngay.", "client"],
+            ["SpecEditor.tsx", "Tab \"Thông số\": sửa từng dòng, thêm, xoá; mỗi thao tác gọi API ngay.", "client"],
+            ["TagEditor.tsx", "Tab \"Tags\": gõ rồi Enter để gắn, bấm × để gỡ; tag mới do backend tự tạo.", "client"],
+            ["products.module.css", "Style màn sản phẩm.", "css"],
+            T("ProductTable.test.tsx", "ProductTable"),
+            T("ProductEditor.test.tsx", "ProductEditor"),
+            T("ProductTabs.test.tsx", "các tab trong ProductEditor"),
+          ]],
+        ]],
+        ["orders/", "FDD 8.2.1–8.2.3 Đơn hàng: danh sách, chi tiết, cập nhật trạng thái.", null, [
+          ["index.ts", "Public API: AdminOrderToolbar, AdminOrderTable, OrderDetailDrawer, parseOrderListParams, adminNextStatuses."],
+          ["actions.ts", "updateOrderStatus: requirePermission(\"order:manage\") → zod → PUT /api/admin/orders/:id/status → revalidate đơn + dashboard.", "action"],
+          ["schemas.ts", "zod đổi trạng thái: admin chỉ được đặt shipped | cancelled | completed."],
+          ["order.rules.ts", "Tùy chọn lọc trạng thái, cỡ trang, đọc ?q/status/page và ?view từ URL.", "rule"],
+          ["order-status.rules.ts", "Trạng thái admin được chuyển tới từ trạng thái hiện tại, cảnh báo khi đổi, dựng các bước tiến trình đơn.", "rule"],
+          T("actions.test.ts", "actions.ts"),
+          T("order.rules.test.ts", "order.rules.ts"),
+          T("order-status.rules.test.ts", "order-status.rules.ts"),
+          ["components/", "", null, [
+            ["AdminOrderToolbar.tsx", "Ô tìm theo tên khách, lọc trạng thái; không có nút thêm.", "client"],
+            ["AdminOrderTable.tsx", "Bảng đơn hàng; nút Xem mở Drawer qua ?view=<id>.", "client"],
+            ["OrderDetailDrawer.tsx", "Drawer chi tiết đơn: người nhận, sản phẩm, thanh toán, tiến trình; đóng = bỏ ?view.", "client"],
+            ["OrderStatusUpdater.tsx", "Select chỉ gồm trạng thái được phép, hiện cảnh báo khi đổi, Lưu gọi updateOrderStatus.", "client"],
+            ["OrderTimeline.tsx", "Hiển thị các bước tiến trình đơn theo orderTimeline()."],
+            ["orders.module.css", "Style màn đơn hàng.", "css"],
+            T("AdminOrderTable.test.tsx", "AdminOrderTable"),
+            T("OrderDetailDrawer.test.tsx", "OrderDetailDrawer"),
+            T("OrderStatusUpdater.test.tsx", "OrderStatusUpdater"),
+          ]],
+        ]],
+        ["transactions/", "FDD 8.2.4–8.2.6 Thanh toán: danh sách giao dịch, chi tiết, xác nhận đã thu COD.", null, [
+          ["index.ts", "Public API: TransactionToolbar, TransactionTable, TransactionDetail, canConfirmCod, các hàm đọc URL."],
+          ["actions.ts", "confirmCodPayment: requirePermission(\"payment:confirm-cod\") → zod → POST /api/admin/payments/:id/confirm-cod → revalidate.", "action"],
+          ["schemas.ts", "zod cho xác nhận COD (id giao dịch dạng UUID)."],
+          ["payment.rules.ts", "Tùy chọn lọc phương thức/trạng thái, canConfirmCod (chỉ COD đang chờ), đọc tham số URL.", "rule"],
+          T("actions.test.ts", "actions.ts"),
+          T("payment.rules.test.ts", "payment.rules.ts"),
+          ["components/", "", null, [
+            ["TransactionToolbar.tsx", "Lọc phương thức + trạng thái; không có ô tìm, không có nút thêm.", "client"],
+            ["TransactionTable.tsx", "Bảng giao dịch; Xem mở Drawer, \"Xác nhận đã thu\" chỉ ở dòng COD đang chờ.", "client"],
+            ["TransactionDetail.tsx", "Drawer chi tiết giao dịch (có mã giao dịch PayOS), mở theo ?view=<id>.", "client"],
+            ["ConfirmCodButton.tsx", "Nút \"Xác nhận đã thu\": hỏi lại bằng Modal.confirm, chờ action xong mới đóng để tránh bấm 2 lần.", "client"],
+            ["transactions.module.css", "Style màn thanh toán.", "css"],
+            T("TransactionTable.test.tsx", "TransactionTable"),
+            T("TransactionDetail.test.tsx", "TransactionDetail"),
+            T("ConfirmCodButton.test.tsx", "ConfirmCodButton"),
+          ]],
+        ]],
+        ["coupons/", "FDD 8.3 Mã giảm giá: thêm, sửa, tạm dừng / kích hoạt.", null, [
+          ["index.ts", "Public API: CouponToolbar, CouponTable, CouponEditor và các hàm đọc URL."],
+          ["actions.ts", "saveCoupon, toggleCoupon: requirePermission(\"coupon:manage\") → zod → apiFetch → revalidatePath.", "action"],
+          ["schemas.ts", "zod form mã giảm giá (mã, loại, giá trị, giảm tối đa, đơn tối thiểu, số lượt, khoảng ngày) có kiểm chéo."],
+          ["coupon.rules.ts", "Đọc tham số URL/modal, định dạng giá trị giảm, lượt dùng và ngày hiển thị.", "rule"],
+          T("actions.test.ts", "actions.ts"),
+          T("schemas.test.ts", "schemas.ts"),
+          T("coupon.rules.test.ts", "coupon.rules.ts"),
+          ["components/", "", null, [
+            ["CouponToolbar.tsx", "Ô tìm mã, lọc trạng thái, nút Thêm.", "client"],
+            ["CouponTable.tsx", "Bảng mã giảm giá với nhãn trạng thái (đang chạy / tạm dừng / hết hạn / chưa bắt đầu), nút Tạm dừng/Kích hoạt.", "client"],
+            ["CouponFormModal.tsx", "Modal form Thêm/Sửa mã; đổi qua lại giữa khoảng ngày của form và validFrom/validUntil.", "client"],
+            ["CouponEditor.tsx", "Nối Modal với saveCoupon và URL; sửa mã không có trên trang thì báo lỗi và đóng.", "client"],
+            ["coupons.module.css", "Style màn mã giảm giá.", "css"],
+            T("CouponTable.test.tsx", "CouponTable"),
+            T("CouponEditor.test.tsx", "CouponEditor"),
+          ]],
+        ]],
+        ["users/", "FDD 8.4 Người dùng: danh sách, chi tiết, đổi vai trò, khoá / mở khoá.", null, [
+          ["index.ts", "Public API: UserToolbar, UserTable, UserDetail và các hàm đọc URL."],
+          ["actions.ts", "updateUser: requirePermission(\"user:manage\") → zod → chặn tự sửa chính mình → PUT /api/admin/users/:id.", "action"],
+          ["schemas.ts", "zod cho khoá / đổi vai trò người dùng."],
+          ["user.rules.ts", "Tùy chọn lọc vai trò/trạng thái, isSelf (không tự khoá/đổi vai trò mình), đọc tham số URL.", "rule"],
+          T("actions.test.ts", "actions.ts"),
+          T("schemas.test.ts", "schemas.ts"),
+          T("user.rules.test.ts", "user.rules.ts"),
+          ["components/", "", null, [
+            ["UserToolbar.tsx", "Ô tìm tên / email / SĐT, lọc vai trò, lọc trạng thái; không có nút thêm.", "client"],
+            ["UserTable.tsx", "Bảng người dùng; Xem mở Drawer, dòng của chính admin không có nút Khoá.", "client"],
+            ["UserDetail.tsx", "Drawer chi tiết: khối Tài khoản sửa được vai trò + trạng thái, khối Hồ sơ mua sắm chỉ đọc.", "client"],
+            ["RoleSelect.tsx", "Ô đổi vai trò trong Drawer, hỏi lại trước khi lưu; Huỷ thì giữ giá trị cũ.", "client"],
+            ["AccountStatusToggle.tsx", "Nút Khoá / Mở khoá tài khoản có Popconfirm; dùng ở bảng và Drawer.", "client"],
+            ["UserAvatar.tsx", "Ảnh đại diện, hoặc chữ cái đầu của tên khi chưa có ảnh."],
+            ["users.module.css", "Style màn người dùng.", "css"],
+            T("UserTable.test.tsx", "UserTable"),
+            T("UserDetail.test.tsx", "UserDetail"),
+            T("RoleSelect.test.tsx", "RoleSelect"),
+            T("AccountStatusToggle.test.tsx", "AccountStatusToggle"),
+          ]],
+        ]],
+      ]],
+    ],
+  },
+  {
+    title: "3. Khung giao diện & cấu hình admin", sub: "src/components/layout, src/config",
+    tree: [
+      ["src/components/layout/", "Khung trang dùng chung (chỉ liệt kê phần của admin).", null, [
+        ["AdminShell.tsx", "Khung khu quản trị: Sider navy + Header trắng + nội dung nền xám (antd Layout); trang con đi qua children.", "client"],
+        ["AdminSidebar.tsx", "Menu trái khu admin, lấy mục từ adminNav; mục đang chọn tính theo pathname.", "client"],
+        ["AdminHeader.tsx", "Header: tiêu đề trang, link \"Về trang bán hàng\", avatar + menu tài khoản.", "client"],
+        ["AdminShell.module.css", "Style khung admin.", "css"],
+        T("AdminShell.test.tsx", "AdminShell"),
+      ]],
+      ["src/config/", "", null, [
+        ["admin-nav.ts", "Danh sách mục menu admin (nhãn, đường dẫn); nguồn duy nhất cho Sidebar và tiêu đề Header."],
+        T("admin-nav.test.ts", "admin-nav.ts"),
+        ["routes.ts", "Hằng số đường dẫn (gồm routes.admin.*) để không hard-code chuỗi URL."],
+      ]],
+    ],
+  },
+  {
+    title: "4. Thực thể phía quản trị", sub: "src/entities: type + hàm gọi backend (chỉ đọc); ghi dữ liệu nằm ở Server Action",
+    tree: [
+      ["src/entities/", "", null, [
+        ["statistics/", "FDD 8.1", null, [
+          ["service.ts", "statisticsService: overview() và revenueByMonth(year) gọi /api/admin/statistics/*."],
+          ["types.ts", "Type OverviewStats, RevenuePoint, RevenueStats."],
+          ["index.ts", "Chỉ export type (dùng được ở client); service import trực tiếp từ service.ts."],
+          ["mock-data.ts", "Dữ liệu mẫu cho test, khớp mockup dashboard."],
+          T("service.test.ts", "service.ts"),
+        ]],
+        ["category/", "FDD 7.1", null, [
+          ["admin-service.ts", "adminCategoryService: list, get, listIndustries (danh sách ngành học)."],
+          ["types.ts", "Type Category, AdminCategory, AdminCategoryQuery, Industry, CategoryPayload (dùng chung với storefront)."],
+          T("admin-service.test.ts", "admin-service.ts"),
+        ]],
+        ["product/", "FDD 7.2", null, [
+          ["admin-service.ts", "adminProductService: list, brands, getForEdit; đổi price dạng chuỗi decimal sang number."],
+          ["admin-types.ts", "Type sản phẩm phía admin: dòng danh sách, query, ảnh, thông số, tag, kiểu sort."],
+          T("admin-service.test.ts", "admin-service.ts"),
+        ]],
+        ["order/", "FDD 8.2", null, [
+          ["admin-service.ts", "adminOrderService: list, get (chi tiết đơn)."],
+          ["types.ts", "Type OrderStatus, AdminOrderListItem, AdminOrderDetail, AdminOrderLine, AdminOrderPayment."],
+          ["status.ts", "Nhãn + màu từng trạng thái đơn (ORDER_STATUS_META), dùng ở bảng admin, dashboard và trang đơn của khách."],
+          ["mock-data.ts", "Danh sách đơn mẫu cho test."],
+          T("admin-service.test.ts", "admin-service.ts"),
+          T("status.test.ts", "status.ts"),
+        ]],
+        ["transaction/", "FDD 8.2.4–8.2.5", null, [
+          ["admin-service.ts", "adminPaymentService: list, get gọi /api/admin/payments."],
+          ["types.ts", "Type PaymentMethod (cod | payos), PaymentStatus, AdminPaymentListItem, AdminPaymentDetail."],
+          ["status.ts", "Nhãn + màu trạng thái và phương thức thanh toán, type guard isPaymentMethod / isPaymentStatus."],
+          T("admin-service.test.ts", "admin-service.ts"),
+          T("status.test.ts", "status.ts"),
+        ]],
+        ["coupon/", "FDD 8.3", null, [
+          ["admin-service.ts", "adminCouponService: list mã giảm giá có phân trang."],
+          ["types.ts", "Type AdminCoupon, AdminCouponQuery, loại giảm (percent | fixed_amount), trạng thái."],
+          ["status.ts", "Tính nhãn hiển thị (đang chạy / tạm dừng / hết hạn / chưa bắt đầu) từ is_active + ngày."],
+          T("admin-service.test.ts", "admin-service.ts"),
+          T("status.test.ts", "status.ts"),
+        ]],
+        ["user/", "FDD 8.4", null, [
+          ["admin-service.ts", "adminUserService: list, get gọi /api/admin/users."],
+          ["types.ts", "Type UserRole, AdminUserListItem, AdminUserDetail (cùng type hồ sơ của user)."],
+          ["status.ts", "Nhãn + màu vai trò và trạng thái tài khoản (hoạt động / bị khoá)."],
+          ["segment.ts", "Nhóm khách hàng (freshman, senior_hardware, general) và nhãn tiếng Việt; dùng trong chi tiết người dùng."],
+          T("admin-service.test.ts", "admin-service.ts"),
+          T("segment.test.ts", "segment.ts"),
+        ]],
+      ]],
+    ],
+  },
+  {
+    title: "5. Bảo mật & tiện ích dùng chung", sub: "src/lib, src/proxy.ts: không riêng admin nhưng mọi màn admin dựa vào",
+    tree: [
+      ["src/", "", null, [
+        ["proxy.ts", "Lớp bảo vệ 1: chặn /admin khi role trong access token khác admin (→ /403), chưa đăng nhập → /login; làm mới phiên."],
+        ["lib/", "", null, [
+          ["permissions.ts", "Bảng RBAC Role → Action và hàm can(); nguồn quyền duy nhất (admin:access, product:manage…)."],
+          T("permissions.test.ts", "permissions.ts"),
+          ["auth/guards.ts", "requireUser() và requirePermission(action): dùng ở layout/page admin và mọi Server Action."],
+          T("auth/guards.test.ts", "guards.ts"),
+          ["auth/session.ts", "getSessionUser(): gọi GET /api/auth/me (cache theo request), trả user + role hoặc null."],
+          ["api/http.ts", "apiFetch / apiFetchForm: gọi API Gateway từ server, kèm cookie phiên, ghi lại Set-Cookie, đổi lỗi thành ApiError."],
+          T("api/http.test.ts", "http.ts"),
+          ["action-result.ts", "invalid() / failed(): đổi lỗi zod hoặc ApiError thành ActionFailure (thông báo chung + lỗi theo ô form)."],
+          T("action-result.test.ts", "action-result.ts"),
+          ["zod-rule.ts", "zodRule(): dùng zod schema làm rule cho antd Form.Item."],
+          ["pagination.ts", "positiveInt() đọc ?page/?limit an toàn; pageWindow() tính dãy số trang có dấu …"],
+          T("pagination.test.ts", "pagination.ts"),
+          ["format.ts", "formatVND, formatNumber, formatDate, formatDateTime, formatCompactVND dùng trong bảng và dashboard."],
+          T("format.test.ts", "format.ts"),
+        ]],
+      ]],
+    ],
+  },
+];
+
+const BADGE = { route: "Route", client: "Client", action: "Server Action", rule: "Logic thuần", css: "CSS", test: "Test" };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function render(node, depth) {
+  const [name, desc, kind, children] = node;
+  const el = document.createElement("div");
+  el.className = children ? "folder" : "file";
+  if (kind === "test") el.classList.add("is-test");
+  el.dataset.text = (name + " " + desc).toLowerCase();
+  const row = document.createElement("div");
+  row.className = "row";
+  const badge = kind ? `<span class="badge ${kind}">${BADGE[kind]}</span>` : "";
+  row.innerHTML = `<div class="name" style="padding-left:${12 + depth * 20}px" title="${esc(name)}">${esc(name)}${badge}</div><div class="desc">${esc(desc)}</div>`;
+  el.appendChild(row);
+  if (children) {
+    row.querySelector(".name").addEventListener("click", () => el.classList.toggle("closed"));
+    const box = document.createElement("div");
+    box.className = "children";
+    children.forEach((c) => box.appendChild(render(c, depth + 1)));
+    el.appendChild(box);
+  }
+  return el;
+}
+
+const root = document.getElementById("root");
+SECTIONS.forEach((s) => {
+  const sec = document.createElement("section");
+  sec.className = "section";
+  sec.innerHTML = `<h2>${esc(s.title)}<small>${esc(s.sub)}</small></h2>`;
+  s.tree.forEach((n) => sec.appendChild(render(n, 0)));
+  root.appendChild(sec);
+});
+
+const countEl = document.getElementById("count");
+function updateCount() {
+  const visible = [...document.querySelectorAll(".file")].filter((f) => !f.classList.contains("hidden") && !(document.body.classList.contains("hide-tests") && f.classList.contains("is-test")));
+  countEl.textContent = `${visible.length} file`;
+}
+
+function filter(q) {
+  q = q.trim().toLowerCase();
+  document.querySelectorAll(".file, .folder").forEach((el) => el.classList.remove("hidden"));
+  if (q) {
+    document.querySelectorAll(".file").forEach((f) => { if (!f.dataset.text.includes(q)) f.classList.add("hidden"); });
+    [...document.querySelectorAll(".folder")].reverse().forEach((d) => {
+      const anyChild = d.querySelector(":scope > .children > :not(.hidden)");
+      if (!anyChild && !d.dataset.text.includes(q)) d.classList.add("hidden");
+      else d.classList.remove("closed");
+    });
+  }
+  updateCount();
+}
+
+document.getElementById("q").addEventListener("input", (e) => filter(e.target.value));
+document.getElementById("expand").addEventListener("click", () => document.querySelectorAll(".folder").forEach((d) => d.classList.remove("closed")));
+document.getElementById("collapse").addEventListener("click", () => document.querySelectorAll(".folder .folder").forEach((d) => d.classList.add("closed")));
+document.getElementById("tests").addEventListener("change", (e) => { document.body.classList.toggle("hide-tests", !e.target.checked); updateCount(); });
+updateCount();
+</script>
+</body>
+</html>

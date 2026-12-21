@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>A01 · Admin · Tổng quan (FDD 8.1)</title><link rel="stylesheet" href="wf.css"></head>
+<body data-shell="admin" data-url="/admin" data-active="Tổng quan"><main>
+  <div class="note" style="background:#fff7e0">⚠ Một số số liệu tạm thời chưa lấy được <span class="mut">(Alert vàng, chỉ hiện khi 1 nguồn dữ liệu lỗi)</span></div>
+  <div class="grid g4">
+    <div class="box row c"><span class="icon-btn" style="border-radius:6px;background:#dbe8fb">☰</span><div><div class="small mut">Tổng đơn hàng</div><div class="big">1.284</div></div></div>
+    <div class="box row c"><span class="icon-btn" style="border-radius:6px;background:#d7f2e1">₫</span><div><div class="small mut">Doanh thu</div><div class="big">1,2 tỷ ₫</div></div></div>
+    <div class="box row c"><span class="icon-btn" style="border-radius:6px;background:#ebe0fa">▣</span><div><div class="small mut">Số sản phẩm</div><div class="big">161</div></div></div>
+    <div class="box row c"><span class="icon-btn" style="border-radius:6px;background:#fbefc9">☺</span><div><div class="small mut">Người dùng</div><div class="big">—</div><div class="hint">tooltip: Chưa lấy được dữ liệu</div></div></div>
+  </div>
+  <div class="row">
+    <div class="box f2"><div class="ttl">Doanh thu theo tháng</div>
+      <div class="row" style="align-items:flex-end;height:190px;gap:10px;border-bottom:2px solid #333;padding:0 6px">
+        <div style="flex:1;height:30%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:45%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:38%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:60%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:52%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:70%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:64%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:80%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:72%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:90%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:85%;background:#9bbcf0;border:2px solid #333"></div><div style="flex:1;height:95%;background:#9bbcf0;border:2px solid #333"></div>
+      </div>
+      <div class="row small mut" style="gap:10px;padding:0 6px"><span class="f1 center">T1</span><span class="f1 center">T2</span><span class="f1 center">T3</span><span class="f1 center">T4</span><span class="f1 center">T5</span><span class="f1 center">T6</span><span class="f1 center">T7</span><span class="f1 center">T8</span><span class="f1 center">T9</span><span class="f1 center">T10</span><span class="f1 center">T11</span><span class="f1 center">T12</span></div>
+      <div class="hint mt-s">Tooltip mỗi cột: "Tháng N/YYYY · &lt;tiền&gt; · &lt;n&gt; đơn" · Trống: "Chưa có doanh thu trong năm YYYY"</div>
+    </div>
+    <div class="box f1"><div class="ttl">Đơn theo trạng thái</div>
+      <div class="col gap-s">
+        <div><div class="kv"><span>Chờ xử lý</span><span>18%</span></div><div style="height:8px;border:1px solid #333;background:linear-gradient(90deg,#f0a040 18%,#eee 18%)"></div></div>
+        <div><div class="kv"><span>Đã thanh toán</span><span>22%</span></div><div style="height:8px;border:1px solid #333;background:linear-gradient(90deg,#2f6fd6 22%,#eee 22%)"></div></div>
+        <div><div class="kv"><span>Đang giao</span><span>15%</span></div><div style="height:8px;border:1px solid #333;background:linear-gradient(90deg,#26b5c2 15%,#eee 15%)"></div></div>
+        <div><div class="kv"><span>Đã nhận hàng</span><span>38%</span></div><div style="height:8px;border:1px solid #333;background:linear-gradient(90deg,#2e9e5b 38%,#eee 38%)"></div></div>
+        <div><div class="kv"><span>Đã huỷ</span><span>7%</span></div><div style="height:8px;border:1px solid #333;background:linear-gradient(90deg,#d64545 7%,#eee 7%)"></div></div>
+        <div class="hint">Đang tạo đơn / Thất bại / Hoàn tất chỉ hiện khi &gt; 0</div>
+      </div>
+    </div>
+  </div>
+  <div class="box"><div class="ttl">Đơn hàng mới nhất</div>
+    <table class="tbl"><tr><th>MÃ ĐƠN</th><th>KHÁCH HÀNG</th><th>TỔNG TIỀN</th><th>TRẠNG THÁI</th><th>NGÀY</th></tr>
+      <tr><td class="link">#A1B2C3D4</td><td>Nguyễn Minh Anh</td><td>15.990.000 ₫</td><td><span class="tag gold">Chờ xử lý</span></td><td class="mut">12/12/2026 09:15</td></tr>
+      <tr><td class="link">#9F8E7D6C</td><td>Trần Quốc Bảo</td><td>2.190.000 ₫</td><td><span class="tag blue">Đã thanh toán</span></td><td class="mut">12/12/2026 08:40</td></tr>
+      <tr><td class="link">#55AA66BB</td><td>Lê Thu Hà</td><td>26.490.000 ₫</td><td><span class="tag cyan">Đang giao</span></td><td class="mut">11/12/2026 21:02</td></tr>
+      <tr><td class="link">#1234ABCD</td><td>Phạm Đức Long</td><td>8.490.000 ₫</td><td><span class="tag green">Đã nhận hàng</span></td><td class="mut">11/12/2026 17:30</td></tr>
+      <tr><td class="link">#C0FFEE11</td><td>Vũ Ngọc Mai</td><td>2.390.000 ₫</td><td><span class="tag red">Đã huỷ</span></td><td class="mut">10/12/2026 14:12</td></tr>
+    </table><div class="hint mt-s">Bấm 1 dòng → /admin/orders?view=&lt;id&gt; (mở drawer chi tiết đơn)</div>
+  </div>
+</main><script src="shell.js"></script><script src="wf.js"></script></body></html>

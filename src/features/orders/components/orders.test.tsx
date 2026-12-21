@@ -67,7 +67,7 @@ describe("OrderList", () => {
     expect(screen.getByText("#A1B2C3D4")).toBeInTheDocument();
     expect(screen.getByText(/ASUS Vivobook 15 và 1 sản phẩm khác/)).toBeInTheDocument();
     expect(screen.getByText("14.820.000 ₫")).toBeInTheDocument();
-    expect(screen.getByText("Chờ xử lý")).toBeInTheDocument();
+    expect(screen.getByText("Chờ xác nhận")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Xem chi tiết" })).toHaveAttribute("href", `/account/orders/${ID}`);
   });
 

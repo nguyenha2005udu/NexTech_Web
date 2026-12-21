@@ -29,7 +29,7 @@ export const antdTheme: ThemeConfig = {
     colorBorder: colors.borderInput,
     colorBorderSecondary: colors.border,
     colorSplit: colors.border,
-    fontFamily: "var(--font-body), system-ui, sans-serif",
+    fontFamily: "var(--font-sans), system-ui, sans-serif",
     fontSize: 14,
     fontSizeLG: 15,
     borderRadius: 9,

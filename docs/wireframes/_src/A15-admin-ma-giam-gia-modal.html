@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>A15 · Admin · Mã giảm giá – Modal thêm/sửa</title><link rel="stylesheet" href="wf.css"></head>
+<body data-shell="admin" data-url="/admin/coupons?modal=create" data-active="Mã giảm giá">
+<main>
+<div class="toolbar"><div class="input search">Tìm mã...</div><div class="select">Tất cả trạng thái</div><span class="btn pri ml-auto">+ Thêm mã</span></div>
+<div class="box" style="padding:10px"><table class="tbl"><tr><th>MÃ</th><th>MÔ TẢ</th><th>LOẠI</th><th>GIÁ TRỊ</th><th>ĐÃ DÙNG</th><th>HSD</th><th>TRẠNG THÁI</th><th class="r">THAO TÁC</th></tr>
+<tr><td><code>SALE10</code></td><td class="mut">Giảm 10% cho đơn từ 5 triệu</td><td>%</td><td>10%</td><td>124/500</td><td>31/12/2026 23:59</td><td><span class="tag green">Đang chạy</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span style="color:#d64545">Tạm dừng</span></td></tr>
+<tr><td><code>FREESHIP</code></td><td class="mut">Miễn phí vận chuyển</td><td>₫</td><td>50.000₫</td><td>310/∞</td><td>Không hạn</td><td><span class="tag green">Đang chạy</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span style="color:#d64545">Tạm dừng</span></td></tr>
+<tr><td><code>TET2027</code></td><td class="mut">Khuyến mãi Tết</td><td>%</td><td>15%</td><td>0/1000</td><td>15/02/2027 23:59</td><td><span class="tag blue">Chưa bắt đầu</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span style="color:#d64545">Tạm dừng</span></td></tr>
+<tr><td><code>BLACKFRI</code></td><td class="mut">Black Friday</td><td>₫</td><td>500.000₫</td><td>200/200</td><td>30/11/2026 23:59</td><td><span class="tag red">Hết hạn</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span style="color:#d64545">Tạm dừng</span></td></tr>
+<tr><td><code>HSSV</code></td><td class="mut">Ưu đãi sinh viên</td><td>%</td><td>5%</td><td>42/∞</td><td>Không hạn</td><td><span class="tag gray">Tạm dừng</span></td><td class="r"><span class="link">Sửa</span> &nbsp;<span class="link">Kích hoạt</span></td></tr>
+</table><div class="tfoot"><span>12 mã</span><div class="pager"><span>‹</span><span class="on">1</span><span>›</span></div></div></div>
+<div class="row"><div class="note f1"><b>Popconfirm "Tạm dừng"</b>Tạm dừng mã X? — Khách sẽ không dùng được mã này. [Tạm dừng] [Huỷ]</div><div class="note f1"><b>Popconfirm "Kích hoạt"</b>Kích hoạt lại mã X? [Kích hoạt] [Huỷ]</div></div>
+</main>
+<div class="overlay-abs"><div class="modal" style="width:480px"><div class="hd">Thêm mã giảm giá <span>✕</span></div><div class="bd">
+<div class="field"><label class="req">Mã</label><div class="input">VD: SALE10</div><div class="hint">Tự viết hoa · khoá khi sửa</div></div>
+<div class="field"><label>Mô tả</label><div class="input">Mô tả ngắn</div></div>
+<div class="field"><label class="req">Áp dụng cho</label><div class="select val">Đơn hàng</div><div class="hint">Đơn hàng / Phí vận chuyển</div></div>
+<div class="row"><div class="field f1"><label class="req">Loại giảm</label><div class="select val">Phần trăm (%)</div></div><div class="field f1"><label class="req">Giá trị</label><div class="input row sb"><span></span><span>%</span></div></div></div>
+<div class="field"><label>Giảm tối đa (không bắt buộc)</label><div class="input row sb"><span>Không giới hạn</span><span>₫</span></div><div class="hint">Chỉ hiện khi loại = %</div></div>
+<div class="row"><div class="field f1"><label>Đơn tối thiểu</label><div class="input row sb"><span></span><span>₫</span></div></div><div class="field f1"><label>Giới hạn lượt</label><div class="input">Không giới hạn</div></div></div>
+<div class="field"><label class="req">Thời gian hiệu lực</label><div class="input row sb"><span>Từ ngày</span><span>→</span><span>Đến ngày</span><span>📅</span></div></div>
+<span class="chk">Kích hoạt</span></div>
+<div class="ft"><span class="btn">Huỷ</span><span class="btn pri">Lưu</span></div></div></div>
+
+<script src="shell.js"></script><script src="wf.js"></script></body></html>

@@ -10,7 +10,7 @@ describe("toStatusBreakdown", () => {
       { status: "cancelled", count: 15 },
     ]);
     expect(rows.map((r) => [r.label, r.percent])).toEqual([
-      ["Chờ xử lý", 18],
+      ["Chờ xác nhận", 18],
       ["Đã thanh toán", 42],
       ["Đang giao", 15],
       ["Đã nhận hàng", 10],
@@ -36,7 +36,7 @@ describe("toStatusBreakdown", () => {
       { status: "paid", count: 8 },
     ]);
     expect(rows.map((r) => r.status)).toEqual(["pending", "paid", "shipped", "completed", "cancelled", "failed"]);
-    expect(rows[5]).toMatchObject({ label: "Thất bại", percent: 20 });
+    expect(rows[5]).toMatchObject({ label: "Đặt hàng thất bại", percent: 20 });
   });
 
   it("trạng thái lạ có count > 0 hiện 'Không xác định' ở cuối", () => {
